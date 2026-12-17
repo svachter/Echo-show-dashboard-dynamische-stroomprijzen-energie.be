@@ -37,10 +37,10 @@
       --washer: #38bdf8;
       --dishwasher: #a855f7;
 
-      --radius-lg: 18px;
-      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-md: 11px;
       --radius-sm: 8px;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
@@ -58,17 +58,18 @@
       color: var(--text-primary);
       font-family: var(--font);
       overflow: hidden;
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
-    /* Hoofdcontainer: 4 rijen (Header, 3 Kaarten, 24u Grafiek, Footer) */
+    /* Hoofdcontainer met vaste pixelhoogte voor de grafiek zodat niets wordt weggedrukt */
     .app {
-      display: grid;
-      grid-template-rows: auto auto minmax(0, 1fr) auto;
-      gap: 8px;
-      height: 100vh;
-      width: 100vw;
-      padding: 8px 14px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      height: 100%;
+      width: 100%;
+      padding: 6px 12px 6px;
       max-width: 1600px;
       margin: 0 auto;
     }
@@ -80,43 +81,44 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       background: linear-gradient(135deg, #22c55e, #0ea5e9);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3);
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.28);
     }
 
     .brand-text h1 {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       white-space: nowrap;
     }
 
     .brand-text .clock-line {
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       color: var(--text-secondary);
       font-weight: 500;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .clock-time {
@@ -128,7 +130,7 @@
     .controls {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -147,15 +149,15 @@
       background: transparent;
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 9px;
+      padding: 5px 10px;
+      border-radius: 8px;
       cursor: pointer;
       transition: all 0.18s ease;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .day-btn.active {
@@ -169,7 +171,7 @@
     }
 
     .day-sub {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
       opacity: 0.85;
     }
@@ -180,14 +182,14 @@
       background: var(--bg-surface);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      padding: 7px 11px;
+      padding: 6px 10px;
       border-radius: var(--radius-md);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
@@ -200,7 +202,7 @@
     }
 
     .btn-icon {
-      padding: 7px 9px;
+      padding: 6px 8px;
     }
 
     .btn-silk.on {
@@ -210,8 +212,8 @@
     }
 
     .silk-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--text-muted);
       transition: background 0.2s ease, box-shadow 0.2s ease;
@@ -228,18 +230,19 @@
     .cards-grid {
       display: grid;
       grid-template-columns: 1.15fr 1fr 1fr;
-      gap: 8px;
+      gap: 7px;
+      flex-shrink: 0;
     }
 
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 10px 14px;
+      padding: 8px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 5px;
+      gap: 3px;
       box-shadow: var(--shadow);
       position: relative;
       overflow: hidden;
@@ -249,24 +252,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .card-label {
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--text-secondary);
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
 
     .badge {
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
       border: 1px solid transparent;
@@ -303,11 +306,11 @@
     .now-main {
       display: flex;
       align-items: baseline;
-      gap: 8px;
+      gap: 6px;
     }
 
     .big-price {
-      font-size: 2.1rem;
+      font-size: 1.85rem;
       font-weight: 900;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
@@ -315,7 +318,7 @@
     }
 
     .big-unit {
-      font-size: 0.92rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--text-secondary);
     }
@@ -325,7 +328,7 @@
     .status-red .big-price { color: #f87171; }
 
     .slot-time {
-      font-size: 1.55rem;
+      font-size: 1.35rem;
       font-weight: 900;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
@@ -337,8 +340,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 0.8rem;
+      gap: 6px;
+      font-size: 0.74rem;
       color: var(--text-secondary);
       flex-wrap: wrap;
     }
@@ -350,8 +353,8 @@
 
     .pill-dot {
       display: inline-block;
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 3px;
       flex-shrink: 0;
     }
@@ -363,12 +366,11 @@
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 8px 14px 6px;
+      padding: 7px 12px 6px;
       display: flex;
       flex-direction: column;
-      height: 100%;
-      min-height: 0;
-      overflow: hidden;
+      justify-content: space-between;
+      flex-shrink: 0;
       box-shadow: var(--shadow);
     }
 
@@ -377,20 +379,19 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       flex-wrap: wrap;
-      flex-shrink: 0;
     }
 
     .chart-title-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
     .chart-title {
-      font-size: 0.9rem;
+      font-size: 0.84rem;
       font-weight: 800;
       color: var(--text-primary);
     }
@@ -398,10 +399,10 @@
     .status-pill {
       display: none;
       align-items: center;
-      gap: 6px;
-      padding: 2px 9px;
+      gap: 5px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -414,8 +415,8 @@
     }
 
     .status-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--green);
       box-shadow: 0 0 6px var(--green);
@@ -424,13 +425,13 @@
     .demo-banner {
       display: none;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: var(--orange-soft);
       border: 1px solid var(--orange-border);
       color: #fcd34d;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       font-weight: 700;
     }
 
@@ -443,9 +444,9 @@
       background: var(--orange);
       color: #1f1300;
       font-family: inherit;
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -453,8 +454,8 @@
     .legend {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 0.74rem;
+      gap: 9px;
+      font-size: 0.7rem;
       color: var(--text-secondary);
       font-weight: 600;
     }
@@ -462,18 +463,15 @@
     .legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
-    /* Balkgrafiek raster: expliciete hoogte binnen .chart-card */
+    /* Balkgrafiek raster: vaste compacte hoogte voor Echo Show 8 (960x600 / 1280x800) */
     .chart-wrap {
-      flex: 1 1 0;
-      min-height: 90px;
-      max-height: 100%;
+      height: 148px;
+      width: 100%;
       display: flex;
       flex-direction: column;
-      justify-content: stretch;
-      overflow: hidden;
     }
 
     .bars-grid {
@@ -481,14 +479,12 @@
       width: 100%;
       display: grid;
       grid-template-columns: repeat(24, 1fr);
-      gap: 5px;
-      align-items: stretch;
-      padding-top: 18px;
+      gap: 4px;
+      padding-top: 15px;
     }
 
     .bar-col {
       height: 100%;
-      min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -508,24 +504,23 @@
     }
 
     .bar-value {
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--text-primary);
-      margin-bottom: 3px;
+      margin-bottom: 2px;
       white-space: nowrap;
-      flex-shrink: 0;
+      line-height: 1;
     }
 
     .bar-col.past .bar-value {
       color: var(--text-secondary);
     }
 
-    /* .bar-track krijgt expliciete flex-basis 0 zodat % hoogte op .bar-fill werkt */
+    /* Vaste hoogte binnen .bar-col zodat fill.style.height (in px of %) direct werkt */
     .bar-track {
       width: 100%;
-      flex: 1 1 0;
-      min-height: 24px;
+      height: 92px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -533,9 +528,9 @@
 
     .bar-fill {
       width: 100%;
-      min-height: 8px;
-      border-radius: 7px 7px 3px 3px;
-      transition: height 0.35s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      min-height: 6px;
+      border-radius: 6px 6px 2px 2px;
+      transition: height 0.25s ease, box-shadow 0.2s ease;
       position: relative;
     }
 
@@ -549,37 +544,36 @@
 
     .bar-col.selected .bar-fill {
       outline: 2px solid #ffffff;
-      outline-offset: 2px;
+      outline-offset: 1px;
     }
 
     .bar-col.current .bar-fill {
-      outline: 2.5px solid #ffffff;
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+      outline: 2px solid #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
     }
 
     .now-tag {
       position: absolute;
-      top: -19px;
+      top: -15px;
       left: 50%;
       transform: translateX(-50%);
       background: #ffffff;
       color: #0b1120;
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       font-weight: 900;
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 999px;
-      letter-spacing: 0.04em;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      letter-spacing: 0.03em;
       z-index: 2;
     }
 
     .bar-hour {
-      margin-top: 4px;
-      font-size: 0.72rem;
+      margin-top: 3px;
+      font-size: 0.68rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--text-secondary);
-      flex-shrink: 0;
+      line-height: 1;
     }
 
     .bar-col.current .bar-hour {
@@ -593,13 +587,12 @@
       flex-direction: column;
       gap: 2px;
       width: 100%;
-      margin-top: 3px;
-      height: 9px;
-      flex-shrink: 0;
+      margin-top: 2px;
+      height: 8px;
     }
 
     .slot-bar {
-      height: 3.5px;
+      height: 3px;
       width: 100%;
       border-radius: 2px;
       background: transparent;
@@ -610,19 +603,18 @@
 
     /* Detailbalk bij tikken op een uur */
     .detail-strip {
-      margin-top: 5px;
-      padding: 5px 10px;
+      margin-top: 4px;
+      padding: 4px 9px;
       border-radius: var(--radius-sm);
       background: var(--bg-surface-2);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 0.78rem;
+      gap: 8px;
+      font-size: 0.72rem;
       color: var(--text-secondary);
       flex-wrap: wrap;
-      flex-shrink: 0;
     }
 
     .detail-strip strong {
@@ -633,7 +625,7 @@
     .detail-metrics {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -644,8 +636,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 0.72rem;
+      gap: 8px;
+      font-size: 0.68rem;
       color: var(--text-secondary);
       flex-wrap: wrap;
       flex-shrink: 0;
@@ -766,46 +758,8 @@
     }
 
     /* ==========================================================================
-       RESPONSIVE AANPASSINGEN (Compacte Echo Show 8 960x600 & Tablet/Mobiel)
+       RESPONSIVE AANPASSINGEN (Tablet / Mobiel)
        ========================================================================== */
-    @media (max-height: 650px) and (min-width: 800px) {
-      .app {
-        gap: 6px;
-        padding: 6px 12px 4px;
-      }
-      .brand-icon {
-        width: 32px;
-        height: 32px;
-      }
-      .brand-text h1 {
-        font-size: 1.05rem;
-      }
-      .card {
-        padding: 8px 12px;
-        gap: 3px;
-      }
-      .big-price {
-        font-size: 1.85rem;
-      }
-      .slot-time {
-        font-size: 1.35rem;
-      }
-      .chart-card {
-        padding: 6px 12px 4px;
-      }
-      .bars-grid {
-        padding-top: 16px;
-      }
-      .detail-strip {
-        margin-top: 4px;
-        padding: 4px 8px;
-        font-size: 0.72rem;
-      }
-      .footer {
-        font-size: 0.68rem;
-      }
-    }
-
     @media (max-width: 900px) {
       html, body {
         overflow: auto;
@@ -813,19 +767,18 @@
       .app {
         height: auto;
         min-height: 100vh;
-        grid-template-rows: auto auto auto auto;
+        justify-content: flex-start;
+        gap: 10px;
         padding: 12px;
       }
       .cards-grid {
         grid-template-columns: 1fr;
       }
-      .chart-card {
-        height: auto;
-        min-height: 340px;
-      }
       .chart-wrap {
-        flex: none;
-        height: 220px;
+        height: 210px;
+      }
+      .bar-track {
+        height: 145px;
       }
       .bars-grid {
         gap: 3px;
@@ -848,7 +801,7 @@
     <header class="header">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
           </svg>
         </div>
@@ -876,7 +829,7 @@
         </button>
 
         <button id="btnReload" class="btn btn-icon" title="Vernieuw live prijzen" aria-label="Vernieuw prijzen">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="23 4 23 10 17 10"></polyline>
             <polyline points="1 20 1 14 7 14"></polyline>
             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
@@ -884,7 +837,7 @@
         </button>
 
         <button id="btnSettings" class="btn btn-icon" title="Tariefinstellingen" aria-label="Instellingen">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
@@ -1184,7 +1137,7 @@
         selectedHour: null,
         todayDateStr: '',
         tomorrowDateStr: '',
-        todayHours: [],     // [{ hour, spotCt, quartersCt: [q0, q1, q2, q3] | null }]
+        todayHours: [],
         tomorrowHours: [],
         sourceName: 'Laden…',
         liveStatusText: '',
@@ -1234,7 +1187,6 @@
           throw new Error('Ongeldig prices.json bestand');
         }
 
-        // 1. Primair: ruwe Energy-Charts JSON structuur (unix_seconds + price in EUR/MWh)
         if (Array.isArray(data.unix_seconds) && Array.isArray(data.price)) {
           const pts = [];
           const len = Math.min(data.unix_seconds.length, data.price.length);
@@ -1260,7 +1212,6 @@
           };
         }
 
-        // 2. Fallback: voorgeformatteerd data.days of data.today / data.tomorrow schema
         const rawToday = (data.days && data.days[todayKey]) || data.today;
         const rawTomorrow = (data.days && data.days[tomorrowKey]) || data.tomorrow;
         const today = parsePricesJsonDay(rawToday);
@@ -1453,7 +1404,6 @@
         const currentHour = nowParts.hour;
         const currentMinute = nowParts.minute;
 
-        // Dag-knoppen
         const btnToday = document.getElementById('btnToday');
         const btnTomorrow = document.getElementById('btnTomorrow');
         const tomorrowHint = document.getElementById('tomorrowHint');
@@ -1466,7 +1416,6 @@
         btnToday.setAttribute('aria-selected', String(state.selectedDay === 'today'));
         btnTomorrow.setAttribute('aria-selected', String(state.selectedDay === 'tomorrow'));
 
-        // Live-pil & Demobanner
         const livePill = document.getElementById('livePill');
         livePill.classList.toggle('live', !state.isDemo && Boolean(state.liveStatusText));
         document.getElementById('livePillText').textContent = state.liveStatusText;
@@ -1477,7 +1426,6 @@
 
         const cuts = classifyDayPrices(activeHours);
 
-        // --- KAART 1: NU (op Vandaag) of DAGGEMIDDELDE MORGEN (op Morgen) ---
         const cardNow = document.getElementById('cardNow');
         const badge = document.getElementById('nowBadge');
         const qInfo = document.getElementById('nowQuarterInfo');
@@ -1526,7 +1474,6 @@
           qInfo.style.display = 'none';
         }
 
-        // --- KAART 2 & 3: WASMACHINE (2u) & VAATWASSER (3u) ---
         const searchStartHour = state.selectedDay === 'today' ? currentHour : 0;
         const best2 = findBestBlock(activeHours, settings.washer_hours, searchStartHour);
         const best3 = findBestBlock(activeHours, settings.dishwasher_hours, searchStartHour);
@@ -1564,7 +1511,6 @@
           document.getElementById('dishwasherBadge').textContent = 'Bekijk morgen';
         }
 
-        // --- 24-UURS BALKGRAFIEK ---
         const dayWord = state.selectedDay === 'today' ? 'vandaag' : 'morgen';
         document.getElementById('chartTitle').textContent = `Uuroverzicht ${dayWord} (all-in incl. ${fmtNum(settings.btw, 0)}% btw)`;
 
@@ -1583,6 +1529,9 @@
           state.selectedHour = state.selectedDay === 'today' ? currentHour : (best2 ? best2.startHour : 0);
         }
 
+        const isMobile = window.innerWidth <= 900;
+        const maxTrackPx = isMobile ? 145 : 92;
+
         for (const d of activeHours) {
           const allIn = calcAllInCt(d.spotCt, settings);
           const tier = getTier(allIn, cuts);
@@ -1590,7 +1539,8 @@
           const isPast = state.selectedDay === 'today' && d.hour < currentHour;
           const isSelected = d.hour === state.selectedHour;
 
-          const pct = Math.max(12, Math.min(100, ((allIn - Math.min(0, minVal)) / span) * 100));
+          const ratio = Math.max(0.14, Math.min(1, (allIn - Math.min(0, minVal)) / span));
+          const barPx = Math.max(8, Math.round(ratio * maxTrackPx));
 
           const col = document.createElement('div');
           col.className = 'bar-col' + (isCurrent ? ' current' : '') + (isPast ? ' past' : '') + (isSelected ? ' selected' : '');
@@ -1614,7 +1564,7 @@
           track.className = 'bar-track';
           const fill = document.createElement('div');
           fill.className = `bar-fill ${tier}`;
-          fill.style.height = `${pct}%`;
+          fill.style.height = `${barPx}px`;
           track.appendChild(fill);
           col.appendChild(track);
 
@@ -1648,7 +1598,6 @@
           barsGrid.appendChild(col);
         }
 
-        // --- DETAILBALK ---
         const selEntry = activeHours.find(d => d.hour === state.selectedHour);
         if (selEntry) {
           const allIn = calcAllInCt(selEntry.spotCt, settings);
@@ -1672,7 +1621,6 @@
           }
         }
 
-        // --- FOOTER ---
         const updStr = state.lastUpdated
           ? `${pad2(getBrusselsParts(state.lastUpdated).hour)}:${pad2(getBrusselsParts(state.lastUpdated).minute)}`
           : '--:--';
@@ -1851,10 +1799,8 @@
         if (e.target.id === 'settingsModal') closeSettings();
       });
 
-      // Start: laad direct prijzen en zet periodieke timers
       loadPrices();
 
-      // Ververs klok en actief uur elke 30 seconden
       let lastKnownHour = getBrusselsParts(new Date()).hour;
       let lastKnownDate = getBrusselsParts(new Date()).dateStr;
       setInterval(() => {
@@ -1870,7 +1816,6 @@
         }
       }, 30000);
 
-      // Ververs live prijzen automatisch elke 15 minuten
       setInterval(loadPrices, 15 * 60 * 1000);
     })();
   </script>
