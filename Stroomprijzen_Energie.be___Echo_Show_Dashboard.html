@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Stroomprijzen • Energie.be All-in</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASIS (Donker hoog-contrast voor keuken / Echo Show)
+       ========================================================================== */
+    :root {
+      --bg-app: #0b1120;
+      --bg-surface: #131c31;
+      --bg-surface-2: #1b2742;
+      --bg-surface-hover: #223052;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.32);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --green-border: rgba(34, 197, 94, 0.45);
+
+      --orange: #f59e0b;
+      --orange-soft: rgba(245, 158, 11, 0.16);
+      --orange-border: rgba(245, 158, 11, 0.45);
+
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --red-border: rgba(239, 68, 68, 0.45);
+
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --washer: #38bdf8;
+      --dishwasher: #a855f7;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font);
+      overflow: hidden; /* 100vh zonder scrollen op Echo Show / landschap */
+      line-height: 1.3;
+    }
+
+    /* Hoofdcontainer: 4 rijen (Header, 3 Kaarten, 24u Grafiek, Footer) */
+    .app {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 12px;
+      height: 100vh;
+      width: 100vw;
+      padding: 14px 18px 10px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       HEADER
+       ========================================================================== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3);
+    }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-text .clock-line {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clock-time {
+      color: var(--text-primary);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Dag-schakelaar (Vandaag / Morgen) */
+    .day-toggle {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .day-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-btn.active {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .day-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .day-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    /* Actieknoppen in header */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 9px 13px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-surface-2);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-icon {
+      padding: 9px 10px;
+    }
+
+    .btn-silk.on {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: #86efac;
+    }
+
+    .silk-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-silk.on .silk-dot {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* ==========================================================================
+       BOVENSTE RIJ: 3 GEZINSKAARTEN
+       ========================================================================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge.green {
+      background: var(--green-soft);
+      color: #86efac;
+      border-color: var(--green-border);
+    }
+
+    .badge.orange {
+      background: var(--orange-soft);
+      color: #fcd34d;
+      border-color: var(--orange-border);
+    }
+
+    .badge.red {
+      background: var(--red-soft);
+      color: #fca5a5;
+      border-color: var(--red-border);
+    }
+
+    .badge.accent {
+      background: var(--accent-soft);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .card-now.status-green { border-color: var(--green-border); background: linear-gradient(180deg, rgba(34, 197, 94, 0.10), var(--bg-surface) 70%); }
+    .card-now.status-orange { border-color: var(--orange-border); background: linear-gradient(180deg, rgba(245, 158, 11, 0.10), var(--bg-surface) 70%); }
+    .card-now.status-red { border-color: var(--red-border); background: linear-gradient(180deg, rgba(239, 68, 68, 0.10), var(--bg-surface) 70%); }
+
+    .now-main {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .big-price {
+      font-size: 2.55rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .big-unit {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .status-green .big-price { color: #4ade80; }
+    .status-orange .big-price { color: #fbbf24; }
+    .status-red .big-price { color: #f87171; }
+
+    .slot-time {
+      font-size: 1.95rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .card-meta strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .pill-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       ONDERSTE HOOFDSECTIE: 24-UURS BALKGRAFIEK
+       ========================================================================== */
+    .chart-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0; /* cruciaal voor grid 1fr */
+      box-shadow: var(--shadow);
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .demo-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--orange-soft);
+      border: 1px solid var(--orange-border);
+      color: #fcd34d;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .demo-banner.visible {
+      display: inline-flex;
+    }
+
+    .demo-retry {
+      border: none;
+      background: var(--orange);
+      color: #1f1300;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Balkgrafiek raster */
+    .chart-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .bars-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      gap: 5px;
+      align-items: end;
+      padding-top: 24px; /* ruimte voor NU-badge & waarde */
+    }
+
+    .bar-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+    }
+
+    .bar-col.past {
+      opacity: 0.42;
+    }
+
+    .bar-col.past:hover,
+    .bar-col.selected {
+      opacity: 1;
+    }
+
+    .bar-value {
+      font-size: 0.72rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+
+    .bar-col.past .bar-value {
+      color: var(--text-secondary);
+    }
+
+    .bar-track {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .bar-fill {
+      width: 100%;
+      min-height: 8px;
+      border-radius: 7px 7px 3px 3px;
+      transition: height 0.35s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .bar-fill.green { background: linear-gradient(180deg, #4ade80, #16a34a); }
+    .bar-fill.orange { background: linear-gradient(180deg, #fbbf24, #d97706); }
+    .bar-fill.red { background: linear-gradient(180deg, #f87171, #dc2626); }
+
+    .bar-col:hover .bar-fill {
+      filter: brightness(1.12);
+    }
+
+    .bar-col.selected .bar-fill {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .bar-col.current .bar-fill {
+      outline: 2.5px solid #ffffff;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+    }
+
+    .now-tag {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      color: #0b1120;
+      font-size: 0.65rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      z-index: 2;
+    }
+
+    .bar-hour {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+
+    .bar-col.current .bar-hour {
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    /* Subtiele indicatoren onder de uuras voor beste 2u (wasmachine) & 3u (vaatwasser) */
+    .slot-markers {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 100%;
+      margin-top: 4px;
+      height: 11px;
+    }
+
+    .slot-bar {
+      height: 4px;
+      width: 100%;
+      border-radius: 2px;
+      background: transparent;
+    }
+
+    .slot-bar.washer { background: var(--washer); }
+    .slot-bar.dishwasher { background: var(--dishwasher); }
+
+    /* Detailbalk bij tikken op een uur */
+    .detail-strip {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .detail-strip strong {
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-metrics {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .footer-tip {
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .footer-status {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       INSTELLINGEN MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .field input {
+      background: var(--bg-app);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      width: 100%;
+    }
+
+    .field input:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .modal-note {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      background: #7dd3fc;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE AANPASSINGEN (Tablet portret & Smartphone)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      html, body {
+        overflow: auto;
+      }
+      .app {
+        height: auto;
+        min-height: 100vh;
+        grid-template-rows: auto auto auto auto;
+        padding: 12px;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .chart-card {
+        min-height: 340px;
+      }
+      .bars-grid {
+        gap: 3px;
+      }
+      .bar-value {
+        font-size: 0.62rem;
+      }
+      .bar-hour {
+        font-size: 0.66rem;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Stroomprijzen • Energie.be All-in</h1>
+          <div class="clock-line">
+            <span id="liveDate">—</span>
+            <span>•</span>
+            <span id="liveClock" class="clock-time">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="day-toggle" role="tablist" aria-label="Kies dag">
+          <button id="btnToday" class="day-btn active" role="tab" aria-selected="true">Vandaag</button>
+          <button id="btnTomorrow" class="day-btn" role="tab" aria-selected="false" disabled>
+            Morgen <span id="tomorrowHint" class="day-sub">(na ±14:00)</span>
+          </button>
+        </div>
+
+        <button id="btnSilk" class="btn btn-silk" title="Houdt de Amazon Silk-browser actief zonder time-out">
+          <span class="silk-dot" aria-hidden="true"></span>
+          <span>Scherm aanhouden (Silk): <strong id="silkState">UIT</strong></span>
+        </button>
+
+        <button id="btnReload" class="btn btn-icon" title="Vernieuw live prijzen" aria-label="Vernieuw prijzen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+        </button>
+
+        <button id="btnSettings" class="btn btn-icon" title="Tariefinstellingen" aria-label="Instellingen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- BOVENSTE RIJ: 3 KAARTEN -->
+    <section class="cards-grid" aria-label="Huidige prijs en beste starturen">
+      <!-- Kaart 1: NU -->
+      <article id="cardNow" class="card card-now status-orange">
+        <div class="card-top">
+          <div class="card-label" id="nowCardLabel">NU (huidig uur)</div>
+          <span id="nowBadge" class="badge orange">Laden…</span>
+        </div>
+        <div class="now-main">
+          <span id="nowPrice" class="big-price">--,-</span>
+          <span class="big-unit">c€/kWh</span>
+        </div>
+        <div class="card-meta">
+          <span>Belpex: <strong id="nowSpot">--,- c€</strong></span>
+          <span>Injectie: <strong id="nowInject">--,- c€</strong></span>
+          <span id="nowQuarterInfo" style="display:none;">Kwartier: <strong id="nowQuarterPrice">--,- c€</strong></span>
+        </div>
+      </article>
+
+      <!-- Kaart 2: Wasmachine (2 uur) -->
+      <article class="card">
+        <div class="card-top">
+          <div class="card-label">
+            <span class="pill-dot" style="background: var(--washer);"></span>
+            Wasmachine (beste 2 uur)
+          </div>
+          <span id="washerBadge" class="badge accent">—</span>
+        </div>
+        <div id="washerSlot" class="slot-time">--:00 – --:00</div>
+        <div class="card-meta">
+          <span>Gem.: <strong id="washerAvg">--,- c€/kWh</strong></span>
+          <span>Beurt (<span id="washerKwhLabel">1,0</span> kWh): <strong id="washerCost">€ -,-</strong></span>
+        </div>
+      </article>
+
+      <!-- Kaart 3: Vaatwasser (3 uur) -->
+      <article class="card">
+        <div class="card-top">
+          <div class="card-label">
+            <span class="pill-dot" style="background: var(--dishwasher);"></span>
+            Vaatwasser (beste 3 uur)
+          </div>
+          <span id="dishwasherBadge" class="badge accent">—</span>
+        </div>
+        <div id="dishwasherSlot" class="slot-time">--:00 – --:00</div>
+        <div class="card-meta">
+          <span>Gem.: <strong id="dishwasherAvg">--,- c€/kWh</strong></span>
+          <span>Beurt (<span id="dishwasherKwhLabel">1,2</span> kWh): <strong id="dishwasherCost">€ -,-</strong></span>
+        </div>
+      </article>
+    </section>
+
+    <!-- ONDERSTE HOOFDSECTIE: 24-UURS BALKGRAFIEK -->
+    <section class="chart-card" aria-label="24-uurs overzicht stroomprijzen">
+      <div class="chart-header">
+        <div class="chart-title-group">
+          <div id="chartTitle" class="chart-title">Uuroverzicht vandaag (all-in incl. 6% btw)</div>
+          <div id="demoBanner" class="demo-banner">
+            <span>Demodata (live ophalen mislukt)</span>
+            <button id="btnDemoRetry" class="demo-retry">Opnieuw proberen</button>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="pill-dot" style="background: var(--green);"></span>Goedkoop</span>
+          <span class="legend-item"><span class="pill-dot" style="background: var(--orange);"></span>Gemiddeld</span>
+          <span class="legend-item"><span class="pill-dot" style="background: var(--red);"></span>Duur</span>
+          <span class="legend-item"><span class="pill-dot" style="background: var(--washer);"></span>Beste 2u</span>
+          <span class="legend-item"><span class="pill-dot" style="background: var(--dishwasher);"></span>Beste 3u</span>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div id="barsGrid" class="bars-grid"></div>
+      </div>
+
+      <div id="detailStrip" class="detail-strip">
+        <span id="detailHourLabel">Tik op een balk voor exacte uurdetails</span>
+        <div class="detail-metrics">
+          <span>All-in: <strong id="detailAllIn">—</strong></span>
+          <span>Belpex spot: <strong id="detailSpot">—</strong></span>
+          <span>Injectie: <strong id="detailInject">—</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-tip">Eigen zonnestroom gaat altijd voor • Start grote toestellen liefst na elkaar (capaciteitstarief)</div>
+      <div id="footerStatus" class="footer-status">Bron: laden…</div>
+    </footer>
+  </div>
+
+  <!-- INSTELLINGEN MODAL -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Tariefinstellingen (Energie.be All-in)</h2>
+        <button id="btnCloseSettings" class="btn btn-icon" aria-label="Sluiten">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpFactor">Energie.be factor (excl. btw)</label>
+          <input id="inpFactor" type="number" step="0.001" />
+        </div>
+        <div class="field">
+          <label for="inpMarge">Energie.be marge (c€/kWh excl. btw)</label>
+          <input id="inpMarge" type="number" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="inpBtw">Btw-tarief (%)</label>
+          <input id="inpBtw" type="number" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="inpGsc">GSC &amp; WKK (c€/kWh incl. btw)</label>
+          <input id="inpGsc" type="number" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="inpNet">Nettarief Fluvius (c€/kWh incl. btw)</label>
+          <input id="inpNet" type="number" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="inpAccijns">Bijz. accijns (c€/kWh incl. btw)</label>
+          <input id="inpAccijns" type="number" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="inpWasherKwh">Wasmachine verbruik per beurt (kWh)</label>
+          <input id="inpWasherKwh" type="number" step="0.1" min="0.1" />
+        </div>
+        <div class="field">
+          <label for="inpDishwasherKwh">Vaatwasser verbruik per beurt (kWh)</label>
+          <input id="inpDishwasherKwh" type="number" step="0.1" min="0.1" />
+        </div>
+      </div>
+
+      <p class="modal-note">
+        Formule: <code>(1 + btw/100) × (factor × spot + marge) + GSC/WKK + nettarief + accijns</code>.<br />
+        Standaard Fluvius Halle-Vilvoorde: accijns is automatisch <strong>4,47 c€</strong> in 2026 en <strong>4,16 c€</strong> vanaf 1 januari 2027.
+      </p>
+
+      <div class="modal-actions">
+        <button id="btnResetDefaults" class="btn">Herstel Energie.be standaard</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btnCancelSettings" class="btn">Annuleren</button>
+          <button id="btnSaveSettings" class="btn btn-primary">Opslaan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. CONFIGURATIE, STANDAARDWAARDEN & REFERENTIEDATA
+         ======================================================================== */
+      const TIMEZONE = 'Europe/Brussels';
+      const STORAGE_KEY = 'energie_be_dashboard_settings_v1';
+
+      // Referentiedataset 17 december 2026 (Belpex uurgemiddelden in c€/kWh excl. btw)
+      const DEMO_SPOTS_CT = [
+        11.75, 11.51, 11.33, 11.48, 12.33, 14.24, 16.14, 17.73,
+        19.28, 19.10, 18.91, 18.66, 18.41, 18.60, 19.87, 20.70,
+        21.02, 22.12, 21.96, 21.07, 19.60, 18.32, 17.37, 16.85
+      ];
+
+      function getDefaultAccijnsForYear(year) {
+        return year >= 2027 ? 4.16 : 4.47;
+      }
+
+      function getDefaultSettings() {
+        const nowParts = getBrusselsParts(new Date());
+        return {
+          factor: 1.02,
+          marge_ct: 0.34,
+          btw: 6,
+          gsc_wkk_incl: 1.55,
+          nettarief_incl: 5.64,
+          accijns_incl: getDefaultAccijnsForYear(nowParts.year),
+          accijns_custom: false,
+          washer_kwh: 1.0,
+          dishwasher_kwh: 1.2
+        };
+      }
+
+      function loadSettings() {
+        const defaults = getDefaultSettings();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign({}, defaults, parsed);
+          if (!merged.accijns_custom) {
+            merged.accijns_incl = getDefaultAccijnsForYear(getBrusselsParts(new Date()).year);
+          }
+          return merged;
+        } catch (e) {
+          return defaults;
+        }
+      }
+
+      function saveSettings(s) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+        } catch (e) {
+          // Negeer storage-fouten in privémodus
+        }
+      }
+
+      /* ========================================================================
+         2. TIJDZONE-HELPERS (Europe/Brussels) & NEDERLANDSE NOTATIE
+         ======================================================================== */
+      function getBrusselsParts(date) {
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: TIMEZONE,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+        const parts = {};
+        for (const p of fmt.formatToParts(date)) {
+          if (p.type !== 'literal') parts[p.type] = parseInt(p.value, 10);
+        }
+        // Sommige browsers geven '24' voor middernacht
+        if (parts.hour === 24) parts.hour = 0;
+        const yyyy = String(parts.year);
+        const mm = String(parts.month).padStart(2, '0');
+        const dd = String(parts.day).padStart(2, '0');
+        return {
+          year: parts.year,
+          month: parts.month,
+          day: parts.day,
+          hour: parts.hour,
+          minute: parts.minute,
+          second: parts.second,
+          dateStr: `${yyyy}-${mm}-${dd}`
+        };
+      }
+
+      function addDaysDateStr(dateStr, days) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + days, 12, 0, 0));
+        const yy = dt.getUTCFullYear();
+        const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getUTCDate()).padStart(2, '0');
+        return `${yy}-${mm}-${dd}`;
+      }
+
+      function fmtNum(val, decimals = 1) {
+        if (val === null || val === undefined || Number.isNaN(val)) return '--';
+        return val.toFixed(decimals).replace('.', ',');
+      }
+
+      function fmtEuro(val) {
+        if (val === null || val === undefined || Number.isNaN(val)) return '€ --';
+        return '€ ' + val.toFixed(2).replace('.', ',');
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      /* ========================================================================
+         3. TARIEFFORMULES
+         ======================================================================== */
+      function calcAllInCt(spotCt, cfg) {
+        return (1 + cfg.btw / 100) * (cfg.factor * spotCt + cfg.marge_ct) +
+               cfg.gsc_wkk_incl + cfg.nettarief_incl + cfg.accijns_incl;
+      }
+
+      function calcInjectionCt(spotCt) {
+        return 1.01 * spotCt - 0.98;
+      }
+
+      /* ========================================================================
+         4. APPLICATIESTATUS
+         ======================================================================== */
+      let settings = loadSettings();
+      let state = {
+        selectedDay: 'today', // 'today' | 'tomorrow'
+        selectedHour: null,
+        todayDateStr: '',
+        tomorrowDateStr: '',
+        todayHours: [],     // array van 24 objecten: { hour, spotCt, quarters: [{minute, spotCt}] }
+        tomorrowHours: [],  // array van 24 objecten of leeg
+        sourceName: 'Laden…',
+        isDemo: false,
+        lastUpdated: null,
+        silkKeepAlive: false,
+        wakeLock: null,
+        silentAudio: null
+      };
+
+      /* ========================================================================
+         5. DATA OPHALEN (Energy-Charts -> Spotpuls -> Offline Demo)
+         ======================================================================== */
+      async function fetchWithTimeout(url, timeoutMs = 8000) {
+        const ctrl = new AbortController();
+        const id = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        } finally {
+          clearTimeout(id);
+        }
+      }
+
+      function groupPointsByBrusselsDay(points) {
+        // points: [{ tsMs, spotCt }]
+        const byDay = {};
+        for (const pt of points) {
+          if (pt.spotCt === null || pt.spotCt === undefined || Number.isNaN(pt.spotCt)) continue;
+          const bp = getBrusselsParts(new Date(pt.tsMs));
+          if (!byDay[bp.dateStr]) byDay[bp.dateStr] = {};
+          if (!byDay[bp.dateStr][bp.hour]) byDay[bp.dateStr][bp.hour] = [];
+          byDay[bp.dateStr][bp.hour].push({ minute: bp.minute, spotCt: pt.spotCt });
+        }
+
+        const result = {};
+        for (const dateStr of Object.keys(byDay)) {
+          const hoursArr = [];
+          for (let h = 0; h < 24; h++) {
+            const list = byDay[dateStr][h];
+            if (list && list.length > 0) {
+              list.sort((a, b) => a.minute - b.minute);
+              const avg = list.reduce((sum, x) => sum + x.spotCt, 0) / list.length;
+              hoursArr.push({
+                hour: h,
+                spotCt: avg,
+                quarters: list.length >= 4 ? list : null
+              });
+            }
+          }
+          if (hoursArr.length >= 23) {
+            result[dateStr] = hoursArr;
+          }
+        }
+        return result;
+      }
+
+      async function fetchFromEnergyCharts(todayStr, tomorrowStr) {
+        const url = `https://api.energy-charts.info/price?bzn=BE&start=${todayStr}&end=${tomorrowStr}`;
+        const data = await fetchWithTimeout(url, 8500);
+        if (!data || !Array.isArray(data.unix_seconds) || !Array.isArray(data.price)) {
+          throw new Error('Ongeldig Energy-Charts antwoord');
+        }
+        const pts = [];
+        for (let i = 0; i < data.unix_seconds.length; i++) {
+          const p = data.price[i];
+          if (typeof p === 'number' && !Number.isNaN(p)) {
+            pts.push({ tsMs: data.unix_seconds[i] * 1000, spotCt: p / 10 }); // EUR/MWh -> c€/kWh
+          }
+        }
+        const grouped = groupPointsByBrusselsDay(pts);
+        if (!grouped[todayStr]) throw new Error('Geen data voor vandaag bij Energy-Charts');
+        return {
+          today: grouped[todayStr],
+          tomorrow: grouped[tomorrowStr] || [],
+          source: 'Energy-Charts (Fraunhofer ISE)'
+        };
+      }
+
+      async function fetchFromSpotpuls(todayStr, tomorrowStr) {
+        const url = 'https://spotpuls.app/api/v1/prices?zone=BE';
+        const data = await fetchWithTimeout(url, 8500);
+        // Flexibel parsen voor mogelijke Spotpuls JSON-structuren
+        const rawList = Array.isArray(data) ? data : (data.prices || data.data || []);
+        if (!Array.isArray(rawList) || rawList.length === 0) {
+          throw new Error('Leeg Spotpuls antwoord');
+        }
+        const pts = [];
+        for (const item of rawList) {
+          const tsVal = item.timestamp || item.time || item.start || item.datetime || item.date;
+          let priceVal = item.price ?? item.value ?? item.eur_kwh ?? item.eur_mwh;
+          if (tsVal === undefined || priceVal === undefined || priceVal === null) continue;
+          const tsMs = typeof tsVal === 'number' ? (tsVal < 1e12 ? tsVal * 1000 : tsVal) : Date.parse(tsVal);
+          if (Number.isNaN(tsMs)) continue;
+          priceVal = Number(priceVal);
+          if (Number.isNaN(priceVal)) continue;
+          // Heuristiek: als waarde in EUR/kWh (bv. 0.17) -> *100, als EUR/MWh (bv. 177) -> /10
+          let spotCt;
+          if (item.eur_kwh !== undefined || (Math.abs(priceVal) < 2 && item.eur_mwh === undefined)) {
+            spotCt = priceVal * 100;
+          } else {
+            spotCt = priceVal / 10;
+          }
+          pts.push({ tsMs, spotCt });
+        }
+        const grouped = groupPointsByBrusselsDay(pts);
+        if (!grouped[todayStr]) throw new Error('Geen data voor vandaag bij Spotpuls');
+        return {
+          today: grouped[todayStr],
+          tomorrow: grouped[tomorrowStr] || [],
+          source: 'Spotpuls BE API'
+        };
+      }
+
+      function buildDemoData() {
+        return {
+          today: DEMO_SPOTS_CT.map((spotCt, hour) => ({ hour, spotCt, quarters: null })),
+          tomorrow: [],
+          source: 'Demodata (17 dec 2026)'
+        };
+      }
+
+      async function loadPrices() {
+        const nowParts = getBrusselsParts(new Date());
+        state.todayDateStr = nowParts.dateStr;
+        state.tomorrowDateStr = addDaysDateStr(nowParts.dateStr, 1);
+
+        let result = null;
+        let isDemo = false;
+
+        try {
+          result = await fetchFromEnergyCharts(state.todayDateStr, state.tomorrowDateStr);
+        } catch (err1) {
+          try {
+            result = await fetchFromSpotpuls(state.todayDateStr, state.tomorrowDateStr);
+          } catch (err2) {
+            result = buildDemoData();
+            isDemo = true;
+          }
+        }
+
+        state.todayHours = result.today;
+        state.tomorrowHours = result.tomorrow;
+        state.sourceName = result.source;
+        state.isDemo = isDemo;
+        state.lastUpdated = new Date();
+
+        if (state.selectedDay === 'tomorrow' && state.tomorrowHours.length === 0) {
+          state.selectedDay = 'today';
+        }
+
+        renderAll();
+      }
+
+      /* ========================================================================
+         6. KLEURCLASSIFICATIE & BESTE BLOKKEN
+         ======================================================================== */
+      function classifyDayPrices(hoursData) {
+        const allIns = hoursData.map(d => calcAllInCt(d.spotCt, settings)).sort((a, b) => a - b);
+        const lowIdx = Math.floor(allIns.length * 0.30);
+        const highIdx = Math.floor(allIns.length * 0.70);
+        const lowCut = allIns[Math.max(0, lowIdx)];
+        const highCut = allIns[Math.min(allIns.length - 1, highIdx)];
+        return { lowCut, highCut };
+      }
+
+      function getTier(allInCt, cuts) {
+        if (allInCt <= cuts.lowCut) return 'green';
+        if (allInCt >= cuts.highCut) return 'red';
+        return 'orange';
+      }
+
+      function findBestBlock(hoursData, blockSize, startFromHour) {
+        const eligible = hoursData.filter(d => d.hour >= startFromHour);
+        if (eligible.length < blockSize) return null;
+
+        let best = null;
+        for (let i = 0; i <= eligible.length - blockSize; i++) {
+          const slice = eligible.slice(i, i + blockSize);
+          // Controleer of uren aaneengesloten zijn
+          let contiguous = true;
+          for (let j = 1; j < slice.length; j++) {
+            if (slice[j].hour !== slice[j - 1].hour + 1) {
+              contiguous = false;
+              break;
+            }
+          }
+          if (!contiguous) continue;
+
+          const sumAllIn = slice.reduce((acc, d) => acc + calcAllInCt(d.spotCt, settings), 0);
+          const avgAllIn = sumAllIn / blockSize;
+          if (!best || avgAllIn < best.avgAllIn) {
+            best = {
+              startHour: slice[0].hour,
+              endHour: (slice[slice.length - 1].hour + 1) % 24,
+              hours: slice.map(d => d.hour),
+              avgAllIn
+            };
+          }
+        }
+        return best;
+      }
+
+      /* ========================================================================
+         7. RENDERING
+         ======================================================================== */
+      function updateClock() {
+        const now = new Date();
+        const dateFmt = new Intl.DateTimeFormat('nl-BE', {
+          timeZone: TIMEZONE,
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+        const bp = getBrusselsParts(now);
+        const dateText = dateFmt.format(now);
+        document.getElementById('liveDate').textContent = dateText.charAt(0).toUpperCase() + dateText.slice(1);
+        document.getElementById('liveClock').textContent = `${pad2(bp.hour)}:${pad2(bp.minute)}`;
+      }
+
+      function renderAll() {
+        updateClock();
+
+        const nowParts = getBrusselsParts(new Date());
+        const currentHour = nowParts.hour;
+        const currentMinute = nowParts.minute;
+
+        // Dag-knoppen
+        const btnToday = document.getElementById('btnToday');
+        const btnTomorrow = document.getElementById('btnTomorrow');
+        const tomorrowHint = document.getElementById('tomorrowHint');
+        const hasTomorrow = state.tomorrowHours.length >= 23;
+
+        btnTomorrow.disabled = !hasTomorrow;
+        tomorrowHint.style.display = hasTomorrow ? 'none' : 'inline';
+        btnToday.classList.toggle('active', state.selectedDay === 'today');
+        btnTomorrow.classList.toggle('active', state.selectedDay === 'tomorrow');
+        btnToday.setAttribute('aria-selected', String(state.selectedDay === 'today'));
+        btnTomorrow.setAttribute('aria-selected', String(state.selectedDay === 'tomorrow'));
+
+        // Demobanner
+        document.getElementById('demoBanner').classList.toggle('visible', state.isDemo);
+
+        const activeHours = state.selectedDay === 'today' ? state.todayHours : state.tomorrowHours;
+        if (!activeHours || activeHours.length === 0) return;
+
+        const cuts = classifyDayPrices(activeHours);
+
+        // --- KAART 1: NU (altijd op basis van vandaag) ---
+        const todayCuts = classifyDayPrices(state.todayHours);
+        const nowEntry = state.todayHours.find(d => d.hour === currentHour) || state.todayHours[0];
+        if (nowEntry) {
+          let activeSpot = nowEntry.spotCt;
+          let quarterSpot = null;
+          if (nowEntry.quarters && nowEntry.quarters.length >= 4) {
+            const qMin = Math.floor(currentMinute / 15) * 15;
+            const qObj = nowEntry.quarters.find(q => q.minute === qMin);
+            if (qObj) quarterSpot = qObj.spotCt;
+          }
+
+          const nowAllIn = calcAllInCt(activeSpot, settings);
+          const nowInject = calcInjectionCt(activeSpot);
+          const tier = getTier(nowAllIn, todayCuts);
+
+          const cardNow = document.getElementById('cardNow');
+          cardNow.className = `card card-now status-${tier}`;
+
+          const badge = document.getElementById('nowBadge');
+          badge.className = `badge ${tier}`;
+          if (tier === 'green') badge.textContent = 'Goedkoop • Ideaal om te draaien';
+          else if (tier === 'orange') badge.textContent = 'Gemiddeld • Kan wel';
+          else badge.textContent = 'Duur • Liever wachten';
+
+          document.getElementById('nowCardLabel').textContent = `NU (${pad2(currentHour)}:00 – ${pad2((currentHour + 1) % 24)}:00)`;
+          document.getElementById('nowPrice').textContent = fmtNum(nowAllIn, 1);
+          document.getElementById('nowSpot').textContent = `${fmtNum(activeSpot, 2)} c€`;
+          document.getElementById('nowInject').textContent = `${fmtNum(nowInject, 2)} c€`;
+
+          const qInfo = document.getElementById('nowQuarterInfo');
+          if (quarterSpot !== null) {
+            qInfo.style.display = 'inline';
+            document.getElementById('nowQuarterPrice').textContent = `${fmtNum(calcAllInCt(quarterSpot, settings), 1)} c€`;
+          } else {
+            qInfo.style.display = 'none';
+          }
+        }
+
+        // --- KAART 2 & 3: WASMACHINE (2u) & VAATWASSER (3u) ---
+        const searchStartHour = state.selectedDay === 'today' ? currentHour : 0;
+        const best2 = findBestBlock(activeHours, 2, searchStartHour);
+        const best3 = findBestBlock(activeHours, 3, searchStartHour);
+
+        document.getElementById('washerKwhLabel').textContent = fmtNum(settings.washer_kwh, 1);
+        document.getElementById('dishwasherKwhLabel').textContent = fmtNum(settings.dishwasher_kwh, 1);
+
+        if (best2) {
+          document.getElementById('washerSlot').textContent = `${pad2(best2.startHour)}:00 – ${pad2(best2.endHour)}:00`;
+          document.getElementById('washerAvg').textContent = `${fmtNum(best2.avgAllIn, 1)} c€/kWh`;
+          document.getElementById('washerCost').textContent = fmtEuro((best2.avgAllIn / 100) * settings.washer_kwh);
+          const isNow = state.selectedDay === 'today' && best2.startHour === currentHour;
+          const wb = document.getElementById('washerBadge');
+          wb.className = isNow ? 'badge green' : 'badge accent';
+          wb.textContent = isNow ? 'Nu starten!' : (state.selectedDay === 'today' ? 'Beste vanaf nu' : 'Beste morgen');
+        } else {
+          document.getElementById('washerSlot').textContent = 'Geen 2u-blok meer';
+          document.getElementById('washerAvg').textContent = '—';
+          document.getElementById('washerCost').textContent = '—';
+          document.getElementById('washerBadge').textContent = 'Bekijk morgen';
+        }
+
+        if (best3) {
+          document.getElementById('dishwasherSlot').textContent = `${pad2(best3.startHour)}:00 – ${pad2(best3.endHour)}:00`;
+          document.getElementById('dishwasherAvg').textContent = `${fmtNum(best3.avgAllIn, 1)} c€/kWh`;
+          document.getElementById('dishwasherCost').textContent = fmtEuro((best3.avgAllIn / 100) * settings.dishwasher_kwh);
+          const isNow = state.selectedDay === 'today' && best3.startHour === currentHour;
+          const db = document.getElementById('dishwasherBadge');
+          db.className = isNow ? 'badge green' : 'badge accent';
+          db.textContent = isNow ? 'Nu starten!' : (state.selectedDay === 'today' ? 'Beste vanaf nu' : 'Beste morgen');
+        } else {
+          document.getElementById('dishwasherSlot').textContent = 'Geen 3u-blok meer';
+          document.getElementById('dishwasherAvg').textContent = '—';
+          document.getElementById('dishwasherCost').textContent = '—';
+          document.getElementById('dishwasherBadge').textContent = 'Bekijk morgen';
+        }
+
+        // --- 24-UURS BALKGRAFIEK ---
+        const dayWord = state.selectedDay === 'today' ? 'vandaag' : 'morgen';
+        document.getElementById('chartTitle').textContent = `Uuroverzicht ${dayWord} (all-in incl. ${fmtNum(settings.btw, 0)}% btw)`;
+
+        const barsGrid = document.getElementById('barsGrid');
+        barsGrid.innerHTML = '';
+
+        const values = activeHours.map(d => calcAllInCt(d.spotCt, settings));
+        const maxVal = Math.max(...values, 10);
+        const minVal = Math.min(...values, 0);
+        const span = Math.max(maxVal - Math.min(0, minVal), 1);
+
+        const washerSet = new Set(best2 ? best2.hours : []);
+        const dishwasherSet = new Set(best3 ? best3.hours : []);
+
+        if (state.selectedHour === null || !activeHours.some(d => d.hour === state.selectedHour)) {
+          state.selectedHour = state.selectedDay === 'today' ? currentHour : (best2 ? best2.startHour : 0);
+        }
+
+        for (const d of activeHours) {
+          const allIn = calcAllInCt(d.spotCt, settings);
+          const tier = getTier(allIn, cuts);
+          const isCurrent = state.selectedDay === 'today' && d.hour === currentHour;
+          const isPast = state.selectedDay === 'today' && d.hour < currentHour;
+          const isSelected = d.hour === state.selectedHour;
+
+          // Hoogtepercentage (minimaal 12% zodat balk altijd goed zichtbaar blijft)
+          const pct = Math.max(12, Math.min(100, ((allIn - Math.min(0, minVal)) / span) * 100));
+
+          const col = document.createElement('div');
+          col.className = 'bar-col' + (isCurrent ? ' current' : '') + (isPast ? ' past' : '') + (isSelected ? ' selected' : '');
+          col.setAttribute('role', 'button');
+          col.setAttribute('tabindex', '0');
+          col.setAttribute('aria-label', `${pad2(d.hour)} uur: ${fmtNum(allIn, 1)} cent per kWh`);
+
+          if (isCurrent) {
+            const tag = document.createElement('div');
+            tag.className = 'now-tag';
+            tag.textContent = 'NU';
+            col.appendChild(tag);
+          }
+
+          const valEl = document.createElement('div');
+          valEl.className = 'bar-value';
+          valEl.textContent = Math.round(allIn);
+          col.appendChild(valEl);
+
+          const track = document.createElement('div');
+          track.className = 'bar-track';
+          const fill = document.createElement('div');
+          fill.className = `bar-fill ${tier}`;
+          fill.style.height = `${pct}%`;
+          track.appendChild(fill);
+          col.appendChild(track);
+
+          const hrEl = document.createElement('div');
+          hrEl.className = 'bar-hour';
+          hrEl.textContent = pad2(d.hour);
+          col.appendChild(hrEl);
+
+          const markers = document.createElement('div');
+          markers.className = 'slot-markers';
+          const m1 = document.createElement('div');
+          m1.className = 'slot-bar' + (washerSet.has(d.hour) ? ' washer' : '');
+          const m2 = document.createElement('div');
+          m2.className = 'slot-bar' + (dishwasherSet.has(d.hour) ? ' dishwasher' : '');
+          markers.appendChild(m1);
+          markers.appendChild(m2);
+          col.appendChild(markers);
+
+          const selectThis = () => {
+            state.selectedHour = d.hour;
+            renderAll();
+          };
+          col.addEventListener('click', selectThis);
+          col.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectThis();
+            }
+          });
+
+          barsGrid.appendChild(col);
+        }
+
+        // --- DETAILBALK ---
+        const selEntry = activeHours.find(d => d.hour === state.selectedHour);
+        if (selEntry) {
+          const allIn = calcAllInCt(selEntry.spotCt, settings);
+          const inject = calcInjectionCt(selEntry.spotCt);
+          document.getElementById('detailHourLabel').innerHTML =
+            `Geselecteerd uur (${dayWord}): <strong>${pad2(selEntry.hour)}:00 – ${pad2((selEntry.hour + 1) % 24)}:00</strong>`;
+          document.getElementById('detailAllIn').textContent = `${fmtNum(allIn, 2)} c€/kWh`;
+          document.getElementById('detailSpot').textContent = `${fmtNum(selEntry.spotCt, 2)} c€/kWh`;
+          document.getElementById('detailInject').textContent = `${fmtNum(inject, 2)} c€/kWh`;
+        }
+
+        // --- FOOTER ---
+        const updStr = state.lastUpdated
+          ? `${pad2(getBrusselsParts(state.lastUpdated).hour)}:${pad2(getBrusselsParts(state.lastUpdated).minute)}`
+          : '--:--';
+        document.getElementById('footerStatus').textContent = `Bron: ${state.sourceName} • Bijgewerkt: ${updStr}`;
+      }
+
+      /* ========================================================================
+         8. SCHERM AANHOUDEN (SILK KEEP-ALIVE: STILLE WAV + WAKE LOCK API)
+         ======================================================================== */
+      // Minimale geldige 1-seconde stille mono WAV (8 kHz, 8-bit PCM, 0x80 = stilte)
+      function createSilentWavDataUri() {
+        const sampleRate = 8000;
+        const numSamples = 8000;
+        const buffer = new ArrayBuffer(44 + numSamples);
+        const view = new DataView(buffer);
+
+        function writeStr(offset, str) {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        }
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + numSamples, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, 1, true); // Mono
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate, true);
+        view.setUint16(32, 1, true);
+        view.setUint16(34, 8, true); // 8-bit
+        writeStr(36, 'data');
+        view.setUint32(40, numSamples, true);
+
+        for (let i = 0; i < numSamples; i++) {
+          view.setUint8(44 + i, 128); // Stilte in unsigned 8-bit PCM
+        }
+
+        let binary = '';
+        const bytes = new Uint8Array(buffer);
+        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        return 'data:audio/wav;base64,' + btoa(binary);
+      }
+
+      async function toggleSilkKeepAlive() {
+        const btn = document.getElementById('btnSilk');
+        const label = document.getElementById('silkState');
+
+        if (!state.silkKeepAlive) {
+          // Aanzetten
+          try {
+            if (!state.silentAudio) {
+              state.silentAudio = new Audio(createSilentWavDataUri());
+              state.silentAudio.loop = true;
+              state.silentAudio.volume = 0.01;
+            }
+            await state.silentAudio.play();
+          } catch (e) {
+            // Audio play kan op sommige browsers geblokkeerd zijn; WakeLock probeert alsnog
+          }
+
+          if ('wakeLock' in navigator) {
+            try {
+              state.wakeLock = await navigator.wakeLock.request('screen');
+            } catch (e) {
+              // WakeLock niet ondersteund of geweigerd
+            }
+          }
+
+          state.silkKeepAlive = true;
+          btn.classList.add('on');
+          label.textContent = 'AAN';
+        } else {
+          // Uitzetten
+          if (state.silentAudio) {
+            state.silentAudio.pause();
+            state.silentAudio.currentTime = 0;
+          }
+          if (state.wakeLock) {
+            try {
+              await state.wakeLock.release();
+            } catch (e) {}
+            state.wakeLock = null;
+          }
+          state.silkKeepAlive = false;
+          btn.classList.remove('on');
+          label.textContent = 'UIT';
+        }
+      }
+
+      // Heractiveer WakeLock als tab weer zichtbaar wordt
+      document.addEventListener('visibilitychange', async () => {
+        if (state.silkKeepAlive && document.visibilityState === 'visible' && 'wakeLock' in navigator) {
+          try {
+            state.wakeLock = await navigator.wakeLock.request('screen');
+          } catch (e) {}
+        }
+      });
+
+      /* ========================================================================
+         9. INSTELLINGEN MODAL
+         ======================================================================== */
+      function openSettings() {
+        document.getElementById('inpFactor').value = settings.factor;
+        document.getElementById('inpMarge').value = settings.marge_ct;
+        document.getElementById('inpBtw').value = settings.btw;
+        document.getElementById('inpGsc').value = settings.gsc_wkk_incl;
+        document.getElementById('inpNet').value = settings.nettarief_incl;
+        document.getElementById('inpAccijns').value = settings.accijns_incl;
+        document.getElementById('inpWasherKwh').value = settings.washer_kwh;
+        document.getElementById('inpDishwasherKwh').value = settings.dishwasher_kwh;
+        document.getElementById('settingsModal').classList.add('open');
+      }
+
+      function closeSettings() {
+        document.getElementById('settingsModal').classList.remove('open');
+      }
+
+      function applySettingsFromModal() {
+        const defaults = getDefaultSettings();
+        const parseNum = (id, fallback) => {
+          const v = parseFloat(document.getElementById(id).value);
+          return Number.isNaN(v) ? fallback : v;
+        };
+        const newAccijns = parseNum('inpAccijns', defaults.accijns_incl);
+        settings = {
+          factor: parseNum('inpFactor', defaults.factor),
+          marge_ct: parseNum('inpMarge', defaults.marge_ct),
+          btw: parseNum('inpBtw', defaults.btw),
+          gsc_wkk_incl: parseNum('inpGsc', defaults.gsc_wkk_incl),
+          nettarief_incl: parseNum('inpNet', defaults.nettarief_incl),
+          accijns_incl: newAccijns,
+          accijns_custom: Math.abs(newAccijns - defaults.accijns_incl) > 0.001,
+          washer_kwh: Math.max(0.1, parseNum('inpWasherKwh', defaults.washer_kwh)),
+          dishwasher_kwh: Math.max(0.1, parseNum('inpDishwasherKwh', defaults.dishwasher_kwh))
+        };
+        saveSettings(settings);
+        closeSettings();
+        renderAll();
+      }
+
+      function resetDefaultSettings() {
+        settings = getDefaultSettings();
+        saveSettings(settings);
+        openSettings();
+        renderAll();
+      }
+
+      /* ========================================================================
+         10. EVENT LISTENERS & TIMERS
+         ======================================================================== */
+      document.getElementById('btnToday').addEventListener('click', () => {
+        state.selectedDay = 'today';
+        state.selectedHour = null;
+        renderAll();
+      });
+
+      document.getElementById('btnTomorrow').addEventListener('click', () => {
+        if (state.tomorrowHours.length >= 23) {
+          state.selectedDay = 'tomorrow';
+          state.selectedHour = null;
+          renderAll();
+        }
+      });
+
+      document.getElementById('btnSilk').addEventListener('click', toggleSilkKeepAlive);
+      document.getElementById('btnReload').addEventListener('click', loadPrices);
+      document.getElementById('btnDemoRetry').addEventListener('click', loadPrices);
+
+      document.getElementById('btnSettings').addEventListener('click', openSettings);
+      document.getElementById('btnCloseSettings').addEventListener('click', closeSettings);
+      document.getElementById('btnCancelSettings').addEventListener('click', closeSettings);
+      document.getElementById('btnSaveSettings').addEventListener('click', applySettingsFromModal);
+      document.getElementById('btnResetDefaults').addEventListener('click', resetDefaultSettings);
+
+      document.getElementById('settingsModal').addEventListener('click', (e) => {
+        if (e.target.id === 'settingsModal') closeSettings();
+      });
+
+      // Start: laad direct prijzen en zet periodieke timers
+      loadPrices();
+
+      // Ververs klok en actief uur elke minuut
+      let lastKnownHour = getBrusselsParts(new Date()).hour;
+      let lastKnownDate = getBrusselsParts(new Date()).dateStr;
+      setInterval(() => {
+        updateClock();
+        const bp = getBrusselsParts(new Date());
+        if (bp.dateStr !== lastKnownDate) {
+          lastKnownDate = bp.dateStr;
+          lastKnownHour = bp.hour;
+          if (!settings.accijns_custom) {
+            settings.accijns_incl = getDefaultAccijnsForYear(bp.year);
+          }
+          loadPrices();
+        } else if (bp.hour !== lastKnownHour) {
+          lastKnownHour = bp.hour;
+          renderAll();
+        }
+      }, 30000);
+
+      // Ververs live prijzen automatisch elke 15 minuten
+      setInterval(loadPrices, 15 * 60 * 1000);
+    })();
+  </script>
+</body>
+</html>
