@@ -34,8 +34,9 @@
 
       --accent: #38bdf8;
       --accent-soft: rgba(56, 189, 248, 0.16);
-      --washer: #38bdf8;
-      --dishwasher: #a855f7;
+      --washer: #00e5ff;      /* Cyaan: Wasmachine (1u) */
+      --dryer: #ff9100;       /* Feloranje: Droogkast (2u) */
+      --dishwasher: #e040fb;  /* Fel magenta: Vaatwasser (3u) */
 
       --radius-lg: 16px;
       --radius-md: 11px;
@@ -229,8 +230,8 @@
        ========================================================================== */
     .cards-grid {
       display: grid;
-      grid-template-columns: 1.15fr 1fr 1fr;
-      gap: 7px;
+      grid-template-columns: 1.05fr 1fr 1fr 1fr;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -256,14 +257,28 @@
     }
 
     .card-label {
-      font-size: 0.74rem;
-      font-weight: 700;
+      font-size: 0.7rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       color: var(--text-secondary);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      line-height: 1.12;
+    }
+
+    .card-label-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-label-sub {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: none;
+      letter-spacing: 0.01em;
     }
 
     .badge {
@@ -310,7 +325,7 @@
     }
 
     .big-price {
-      font-size: 1.72rem;
+      font-size: 1.55rem;
       font-weight: 900;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
@@ -328,7 +343,7 @@
     .status-red .big-price { color: #f87171; }
 
     .slot-time {
-      font-size: 1.25rem;
+      font-size: 1.08rem;
       font-weight: 900;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
@@ -531,7 +546,7 @@
     /* Vaste hoogte binnen .bar-col zodat fill.style.height (in px of %) direct werkt */
     .bar-track {
       width: 100%;
-      height: 162px;
+      height: 150px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -580,8 +595,8 @@
 
     .bar-hour {
       margin-top: 3px;
-      font-size: 0.6rem;
-      font-weight: 700;
+      font-size: 0.72rem;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--text-secondary);
       line-height: 1;
@@ -596,32 +611,49 @@
     .slot-markers {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       width: 100%;
       margin-top: 3px;
-      height: 12px;
+      height: 22px;
     }
 
     .slot-bar {
-      height: 5px;
+      height: 6px;
       width: 100%;
       border-radius: 3px;
       background: transparent;
     }
 
     .bar-col.slot-washer .bar-fill {
-      box-shadow: inset 0 0 0 2.5px var(--washer), 0 0 10px rgba(56, 189, 248, 0.45);
+      box-shadow: inset 0 0 0 2.5px var(--washer), 0 0 8px rgba(0, 229, 255, 0.5);
+    }
+
+    .bar-col.slot-dryer .bar-fill {
+      box-shadow: inset 0 0 0 2.5px var(--dryer), 0 0 8px rgba(255, 145, 0, 0.5);
     }
 
     .bar-col.slot-dishwasher .bar-fill {
-      box-shadow: inset 0 0 0 2.5px var(--dishwasher), 0 0 10px rgba(168, 85, 247, 0.45);
+      box-shadow: inset 0 0 0 2.5px var(--dishwasher), 0 0 8px rgba(224, 64, 251, 0.5);
+    }
+
+    .bar-col.slot-washer.slot-dryer .bar-fill {
+      box-shadow: inset 0 0 0 2.5px var(--washer), 0 0 0 2px var(--dryer);
+    }
+
+    .bar-col.slot-dryer.slot-dishwasher .bar-fill {
+      box-shadow: inset 0 0 0 2.5px var(--dryer), 0 0 0 2px var(--dishwasher);
     }
 
     .bar-col.slot-washer.slot-dishwasher .bar-fill {
-      box-shadow: inset 0 0 0 2.5px var(--washer), 0 0 0 2px var(--dishwasher), 0 0 12px rgba(168, 85, 247, 0.5);
+      box-shadow: inset 0 0 0 2.5px var(--washer), 0 0 0 2px var(--dishwasher);
+    }
+
+    .bar-col.slot-washer.slot-dryer.slot-dishwasher .bar-fill {
+      box-shadow: inset 0 0 0 2.5px var(--washer), 0 0 0 2px var(--dryer), 0 0 0 4px var(--dishwasher);
     }
 
     .slot-bar.washer { background: var(--washer); }
+    .slot-bar.dryer { background: var(--dryer); }
     .slot-bar.dishwasher { background: var(--dishwasher); }
 
     /* Detailbalk bij tikken op een uur */
@@ -886,30 +918,55 @@
         </div>
       </article>
 
-      <!-- Kaart 2: Wasmachine (2 uur) -->
-      <article class="card">
+      <!-- Kaart 2: Wasmachine Samsung WF70F5E0Z4W (Dagelijkse was ~60 min = 1 uur) -->
+      <article class="card" style="border-top: 3px solid var(--washer);">
         <div class="card-top">
           <div class="card-label">
             <span class="pill-dot" style="background: var(--washer);"></span>
-            Wasmachine (beste 2 uur)
+            <span class="card-label-text">
+              <span>Wasmachine</span>
+              <span class="card-label-sub">(beste 1u • Samsung)</span>
+            </span>
           </div>
           <span id="washerBadge" class="badge accent">—</span>
         </div>
         <div id="washerSlot" class="slot-time">--:00 – --:00</div>
         <div class="card-meta">
           <span>Gem.: <strong id="washerAvg">--,- c€/kWh</strong></span>
-          <span>Beurt (<span id="washerKwhLabel">1,0</span> kWh): <strong id="washerCost">€ -,-</strong></span>
+          <span>Beurt (<span id="washerKwhLabel">0,7</span> kWh): <strong id="washerCost">€ -,-</strong></span>
         </div>
       </article>
 
-      <!-- Kaart 3: Vaatwasser (3 uur) -->
-      <article class="card">
+      <!-- Kaart 3: Droogkast Candy GO DC 78 (Extra droog = ~2 uur) -->
+      <article class="card" style="border-top: 3px solid var(--dryer);">
+        <div class="card-top">
+          <div class="card-label">
+            <span class="pill-dot" style="background: var(--dryer);"></span>
+            <span class="card-label-text">
+              <span>Droogkast</span>
+              <span class="card-label-sub">(beste 2u • Candy)</span>
+            </span>
+          </div>
+          <span id="dryerBadge" class="badge orange">—</span>
+        </div>
+        <div id="dryerSlot" class="slot-time">--:00 – --:00</div>
+        <div class="card-meta">
+          <span>Gem.: <strong id="dryerAvg">--,- c€/kWh</strong></span>
+          <span>Beurt (<span id="dryerKwhLabel">4,4</span> kWh): <strong id="dryerCost">€ -,-</strong></span>
+        </div>
+      </article>
+
+      <!-- Kaart 4: Vaatwasser Bosch SMD8TCX04E (Intensief 70°C = ~2u30 ≈ 3 uur) -->
+      <article class="card" style="border-top: 3px solid var(--dishwasher);">
         <div class="card-top">
           <div class="card-label">
             <span class="pill-dot" style="background: var(--dishwasher);"></span>
-            Vaatwasser (beste 3 uur)
+            <span class="card-label-text">
+              <span>Vaatwasser</span>
+              <span class="card-label-sub">(beste 3u • Bosch)</span>
+            </span>
           </div>
-          <span id="dishwasherBadge" class="badge accent">—</span>
+          <span id="dishwasherBadge" class="badge red">—</span>
         </div>
         <div id="dishwasherSlot" class="slot-time">--:00 – --:00</div>
         <div class="card-meta">
@@ -937,8 +994,9 @@
           <span class="legend-item"><span class="pill-dot" style="background: var(--green);"></span>Goedkoop</span>
           <span class="legend-item"><span class="pill-dot" style="background: var(--orange);"></span>Gemiddeld</span>
           <span class="legend-item"><span class="pill-dot" style="background: var(--red);"></span>Duur</span>
-          <span class="legend-item"><span class="pill-dot" style="background: var(--washer);"></span>Beste 2u</span>
-          <span class="legend-item"><span class="pill-dot" style="background: var(--dishwasher);"></span>Beste 3u</span>
+          <span class="legend-item"><span class="pill-dot" style="background: var(--washer);"></span>Wasm. 1u</span>
+          <span class="legend-item"><span class="pill-dot" style="background: var(--dryer);"></span>Droogk. 2u</span>
+          <span class="legend-item"><span class="pill-dot" style="background: var(--dishwasher);"></span>Vaatw. 3u</span>
         </div>
       </div>
 
@@ -998,8 +1056,12 @@
           <input id="inpInjDeduction" type="number" step="0.01" />
         </div>
         <div class="field">
-          <label for="inpWasherKwh">Wasmachine verbruik (kWh / 2u)</label>
+          <label for="inpWasherKwh">Wasmachine verbruik (kWh / 1u)</label>
           <input id="inpWasherKwh" type="number" step="0.1" min="0.1" />
+        </div>
+        <div class="field">
+          <label for="inpDryerKwh">Droogkast verbruik (kWh / 2u)</label>
+          <input id="inpDryerKwh" type="number" step="0.1" min="0.1" />
         </div>
         <div class="field">
           <label for="inpDishwasherKwh">Vaatwasser verbruik (kWh / 3u)</label>
@@ -1051,8 +1113,10 @@
           toeslagen_incl_btw: 11.66,
           inj_factor: 1.01,
           inj_deduction_c: 0.98,
-          washer_hours: 2,
-          washer_kwh: 1.0,
+          washer_hours: 1,
+          washer_kwh: 0.7,
+          dryer_hours: 2,
+          dryer_kwh: 4.4,
           dishwasher_hours: 3,
           dishwasher_kwh: 1.2
         };
@@ -1501,25 +1565,42 @@
         }
 
         const searchStartHour = state.selectedDay === 'today' ? currentHour : 0;
-        const best2 = findBestBlock(activeHours, settings.washer_hours, searchStartHour);
+        const best1 = findBestBlock(activeHours, settings.washer_hours, searchStartHour);
+        const best2 = findBestBlock(activeHours, settings.dryer_hours, searchStartHour);
         const best3 = findBestBlock(activeHours, settings.dishwasher_hours, searchStartHour);
 
         document.getElementById('washerKwhLabel').textContent = fmtNum(settings.washer_kwh, 1);
+        document.getElementById('dryerKwhLabel').textContent = fmtNum(settings.dryer_kwh, 1);
         document.getElementById('dishwasherKwhLabel').textContent = fmtNum(settings.dishwasher_kwh, 1);
 
-        if (best2) {
-          document.getElementById('washerSlot').textContent = `${pad2(best2.startHour)}:00 – ${pad2(best2.endHour)}:00`;
-          document.getElementById('washerAvg').textContent = `${fmtNum(best2.avgAllIn, 1)} c€/kWh`;
-          document.getElementById('washerCost').textContent = fmtEuro((best2.avgAllIn / 100) * settings.washer_kwh);
-          const isNow = state.selectedDay === 'today' && best2.startHour === currentHour;
+        if (best1) {
+          document.getElementById('washerSlot').textContent = `${pad2(best1.startHour)}:00 – ${pad2(best1.endHour)}:00`;
+          document.getElementById('washerAvg').textContent = `${fmtNum(best1.avgAllIn, 1)} c€/kWh`;
+          document.getElementById('washerCost').textContent = fmtEuro((best1.avgAllIn / 100) * settings.washer_kwh);
+          const isNow = state.selectedDay === 'today' && best1.startHour === currentHour;
           const wb = document.getElementById('washerBadge');
           wb.className = isNow ? 'badge green' : 'badge accent';
           wb.textContent = isNow ? 'Nu starten!' : (state.selectedDay === 'today' ? 'Beste vanaf nu' : 'Beste hele dag');
         } else {
-          document.getElementById('washerSlot').textContent = 'Geen 2u-blok meer';
+          document.getElementById('washerSlot').textContent = 'Geen 1u-blok meer';
           document.getElementById('washerAvg').textContent = '—';
           document.getElementById('washerCost').textContent = '—';
           document.getElementById('washerBadge').textContent = 'Bekijk morgen';
+        }
+
+        if (best2) {
+          document.getElementById('dryerSlot').textContent = `${pad2(best2.startHour)}:00 – ${pad2(best2.endHour)}:00`;
+          document.getElementById('dryerAvg').textContent = `${fmtNum(best2.avgAllIn, 1)} c€/kWh`;
+          document.getElementById('dryerCost').textContent = fmtEuro((best2.avgAllIn / 100) * settings.dryer_kwh);
+          const isNow = state.selectedDay === 'today' && best2.startHour === currentHour;
+          const drb = document.getElementById('dryerBadge');
+          drb.className = isNow ? 'badge green' : 'badge orange';
+          drb.textContent = isNow ? 'Nu starten!' : (state.selectedDay === 'today' ? 'Beste vanaf nu' : 'Beste hele dag');
+        } else {
+          document.getElementById('dryerSlot').textContent = 'Geen 2u-blok meer';
+          document.getElementById('dryerAvg').textContent = '—';
+          document.getElementById('dryerCost').textContent = '—';
+          document.getElementById('dryerBadge').textContent = 'Bekijk morgen';
         }
 
         if (best3) {
@@ -1528,7 +1609,7 @@
           document.getElementById('dishwasherCost').textContent = fmtEuro((best3.avgAllIn / 100) * settings.dishwasher_kwh);
           const isNow = state.selectedDay === 'today' && best3.startHour === currentHour;
           const db = document.getElementById('dishwasherBadge');
-          db.className = isNow ? 'badge green' : 'badge accent';
+          db.className = isNow ? 'badge green' : 'badge red';
           db.textContent = isNow ? 'Nu starten!' : (state.selectedDay === 'today' ? 'Beste vanaf nu' : 'Beste hele dag');
         } else {
           document.getElementById('dishwasherSlot').textContent = 'Geen 3u-blok meer';
@@ -1548,15 +1629,16 @@
         const minVal = Math.min(...values, 0);
         const span = Math.max(maxVal - Math.min(0, minVal), 1);
 
-        const washerSet = new Set(best2 ? best2.hours : []);
+        const washerSet = new Set(best1 ? best1.hours : []);
+        const dryerSet = new Set(best2 ? best2.hours : []);
         const dishwasherSet = new Set(best3 ? best3.hours : []);
 
         if (state.selectedHour === null || !activeHours.some(d => d.hour === state.selectedHour)) {
-          state.selectedHour = state.selectedDay === 'today' ? currentHour : (best2 ? best2.startHour : 0);
+          state.selectedHour = state.selectedDay === 'today' ? currentHour : (best1 ? best1.startHour : 0);
         }
 
         const isMobile = window.innerWidth <= 900;
-        const maxTrackPx = isMobile ? 165 : 162;
+        const maxTrackPx = isMobile ? 160 : 150;
 
         for (const d of activeHours) {
           const allIn = calcAllInCt(d.spotCt, settings);
@@ -1565,6 +1647,7 @@
           const isPast = state.selectedDay === 'today' && d.hour < currentHour;
           const isSelected = d.hour === state.selectedHour;
           const isWasher = washerSet.has(d.hour);
+          const isDryer = dryerSet.has(d.hour);
           const isDishwasher = dishwasherSet.has(d.hour);
 
           const ratio = Math.max(0.14, Math.min(1, (allIn - Math.min(0, minVal)) / span));
@@ -1577,6 +1660,7 @@
             (isPast ? ' past' : '') +
             (isSelected ? ' selected' : '') +
             (isWasher ? ' slot-washer' : '') +
+            (isDryer ? ' slot-dryer' : '') +
             (isDishwasher ? ' slot-dishwasher' : '');
           col.setAttribute('role', 'button');
           col.setAttribute('tabindex', '0');
@@ -1612,9 +1696,12 @@
           const m1 = document.createElement('div');
           m1.className = 'slot-bar' + (washerSet.has(d.hour) ? ' washer' : '');
           const m2 = document.createElement('div');
-          m2.className = 'slot-bar' + (dishwasherSet.has(d.hour) ? ' dishwasher' : '');
+          m2.className = 'slot-bar' + (dryerSet.has(d.hour) ? ' dryer' : '');
+          const m3 = document.createElement('div');
+          m3.className = 'slot-bar' + (dishwasherSet.has(d.hour) ? ' dishwasher' : '');
           markers.appendChild(m1);
           markers.appendChild(m2);
+          markers.appendChild(m3);
           col.appendChild(markers);
 
           const selectThis = () => {
@@ -1757,6 +1844,7 @@
         document.getElementById('inpInjFactor').value = settings.inj_factor;
         document.getElementById('inpInjDeduction').value = settings.inj_deduction_c;
         document.getElementById('inpWasherKwh').value = settings.washer_kwh;
+        document.getElementById('inpDryerKwh').value = settings.dryer_kwh;
         document.getElementById('inpDishwasherKwh').value = settings.dishwasher_kwh;
         document.getElementById('settingsModal').classList.add('open');
       }
@@ -1780,6 +1868,8 @@
           inj_deduction_c: parseNum('inpInjDeduction', defaults.inj_deduction_c),
           washer_hours: defaults.washer_hours,
           washer_kwh: Math.max(0.1, parseNum('inpWasherKwh', defaults.washer_kwh)),
+          dryer_hours: defaults.dryer_hours,
+          dryer_kwh: Math.max(0.1, parseNum('inpDryerKwh', defaults.dryer_kwh)),
           dishwasher_hours: defaults.dishwasher_hours,
           dishwasher_kwh: Math.max(0.1, parseNum('inpDishwasherKwh', defaults.dishwasher_kwh))
         };
