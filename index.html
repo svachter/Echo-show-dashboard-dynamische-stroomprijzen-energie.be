@@ -392,6 +392,32 @@
       color: var(--text-primary);
     }
 
+    .status-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill.live {
+      display: inline-flex;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: #86efac;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+    }
+
     .demo-banner {
       display: none;
       align-items: center;
@@ -728,9 +754,34 @@
     }
 
     /* ==========================================================================
-       RESPONSIVE AANPASSINGEN (Tablet portret & Smartphone)
+       RESPONSIVE AANPASSINGEN (Compacte Echo Show 8 960x600 & Tablet/Mobiel)
        ========================================================================== */
-    @media (max-width: 960px) {
+    @media (max-height: 650px) and (min-width: 800px) {
+      .app {
+        gap: 8px;
+        padding: 10px 14px 8px;
+      }
+      .card {
+        padding: 10px 12px;
+        gap: 4px;
+      }
+      .big-price {
+        font-size: 2.1rem;
+      }
+      .slot-time {
+        font-size: 1.55rem;
+      }
+      .chart-card {
+        padding: 10px 12px 8px;
+      }
+      .detail-strip {
+        margin-top: 6px;
+        padding: 6px 10px;
+        font-size: 0.78rem;
+      }
+    }
+
+    @media (max-width: 900px) {
       html, body {
         overflow: auto;
       }
@@ -868,6 +919,10 @@
       <div class="chart-header">
         <div class="chart-title-group">
           <div id="chartTitle" class="chart-title">Uuroverzicht vandaag (all-in incl. 6% btw)</div>
+          <div id="livePill" class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="livePillText">Live</span>
+          </div>
           <div id="demoBanner" class="demo-banner">
             <span>Demodata (live ophalen mislukt)</span>
             <button id="btnDemoRetry" class="demo-retry">Opnieuw proberen</button>
@@ -892,6 +947,7 @@
           <span>All-in: <strong id="detailAllIn">—</strong></span>
           <span>Belpex spot: <strong id="detailSpot">—</strong></span>
           <span>Injectie: <strong id="detailInject">—</strong></span>
+          <span id="detailQuartersWrap" style="display:none;">Kwartieren: <strong id="detailQuarters">—</strong></span>
         </div>
       </div>
     </section>
@@ -913,11 +969,11 @@
 
       <div class="form-grid">
         <div class="field">
-          <label for="inpFactor">Energie.be factor (excl. btw)</label>
+          <label for="inpFactor">Afname factor (excl. btw)</label>
           <input id="inpFactor" type="number" step="0.001" />
         </div>
         <div class="field">
-          <label for="inpMarge">Energie.be marge (c€/kWh excl. btw)</label>
+          <label for="inpMarge">Afname marge (c€/kWh excl. btw)</label>
           <input id="inpMarge" type="number" step="0.01" />
         </div>
         <div class="field">
@@ -925,30 +981,31 @@
           <input id="inpBtw" type="number" step="0.1" />
         </div>
         <div class="field">
-          <label for="inpGsc">GSC &amp; WKK (c€/kWh incl. btw)</label>
-          <input id="inpGsc" type="number" step="0.01" />
+          <label for="inpToeslagen">Vaste toeslagen (c€/kWh incl. btw)</label>
+          <input id="inpToeslagen" type="number" step="0.01" />
         </div>
         <div class="field">
-          <label for="inpNet">Nettarief Fluvius (c€/kWh incl. btw)</label>
-          <input id="inpNet" type="number" step="0.01" />
+          <label for="inpInjFactor">Injectie factor</label>
+          <input id="inpInjFactor" type="number" step="0.001" />
         </div>
         <div class="field">
-          <label for="inpAccijns">Bijz. accijns (c€/kWh incl. btw)</label>
-          <input id="inpAccijns" type="number" step="0.01" />
+          <label for="inpInjDeduction">Injectie aftrek (c€/kWh)</label>
+          <input id="inpInjDeduction" type="number" step="0.01" />
         </div>
         <div class="field">
-          <label for="inpWasherKwh">Wasmachine verbruik per beurt (kWh)</label>
+          <label for="inpWasherKwh">Wasmachine verbruik (kWh / 2u)</label>
           <input id="inpWasherKwh" type="number" step="0.1" min="0.1" />
         </div>
         <div class="field">
-          <label for="inpDishwasherKwh">Vaatwasser verbruik per beurt (kWh)</label>
+          <label for="inpDishwasherKwh">Vaatwasser verbruik (kWh / 3u)</label>
           <input id="inpDishwasherKwh" type="number" step="0.1" min="0.1" />
         </div>
       </div>
 
       <p class="modal-note">
-        Formule: <code>(1 + btw/100) × (factor × spot + marge) + GSC/WKK + nettarief + accijns</code>.<br />
-        Standaard Fluvius Halle-Vilvoorde: accijns is automatisch <strong>4,47 c€</strong> in 2026 en <strong>4,16 c€</strong> vanaf 1 januari 2027.
+        Formule: <code>(factor × belpex + marge) × (1 + btw/100) + toeslagen</code>.<br />
+        Fluvius Halle-Vilvoorde standaard: <strong>11,66 c€</strong> (nettarief 5,64 + accijns 4,47 + GSC/WKK 1,55).<br />
+        <em>Tip: Vanaf 1 jan 2027 daalt de accijns met ~0,31 c€ naar <strong>11,35 c€</strong>.</em>
       </p>
 
       <div class="modal-actions">
@@ -969,30 +1026,26 @@
          1. CONFIGURATIE, STANDAARDWAARDEN & REFERENTIEDATA
          ======================================================================== */
       const TIMEZONE = 'Europe/Brussels';
-      const STORAGE_KEY = 'energie_be_dashboard_settings_v1';
+      const STORAGE_KEY = 'energie_be_dashboard_settings_v2';
 
-      // Referentiedataset 17 december 2026 (Belpex uurgemiddelden in c€/kWh excl. btw)
-      const DEMO_SPOTS_CT = [
-        11.75, 11.51, 11.33, 11.48, 12.33, 14.24, 16.14, 17.73,
-        19.28, 19.10, 18.91, 18.66, 18.41, 18.60, 19.87, 20.70,
-        21.02, 22.12, 21.96, 21.07, 19.60, 18.32, 17.37, 16.85
+      // Referentiedataset 17 december 2026 (Belpex uurgemiddelden in EUR/MWh excl. btw)
+      const DEMO_SPOTS_MWH = [
+        117.5, 115.1, 113.3, 114.8, 123.3, 142.4, 161.4, 177.3,
+        192.8, 191.0, 189.1, 186.6, 184.1, 186.0, 198.7, 207.0,
+        210.2, 221.2, 219.6, 210.7, 196.0, 183.2, 173.7, 168.5
       ];
 
-      function getDefaultAccijnsForYear(year) {
-        return year >= 2027 ? 4.16 : 4.47;
-      }
-
       function getDefaultSettings() {
-        const nowParts = getBrusselsParts(new Date());
         return {
           factor: 1.02,
-          marge_ct: 0.34,
+          margin_c: 0.34,
           btw: 6,
-          gsc_wkk_incl: 1.55,
-          nettarief_incl: 5.64,
-          accijns_incl: getDefaultAccijnsForYear(nowParts.year),
-          accijns_custom: false,
+          toeslagen_incl_btw: 11.66,
+          inj_factor: 1.01,
+          inj_deduction_c: 0.98,
+          washer_hours: 2,
           washer_kwh: 1.0,
+          dishwasher_hours: 3,
           dishwasher_kwh: 1.2
         };
       }
@@ -1002,12 +1055,7 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return defaults;
-          const parsed = JSON.parse(raw);
-          const merged = Object.assign({}, defaults, parsed);
-          if (!merged.accijns_custom) {
-            merged.accijns_incl = getDefaultAccijnsForYear(getBrusselsParts(new Date()).year);
-          }
-          return merged;
+          return Object.assign({}, defaults, JSON.parse(raw));
         } catch (e) {
           return defaults;
         }
@@ -1024,6 +1072,15 @@
       /* ========================================================================
          2. TIJDZONE-HELPERS (Europe/Brussels) & NEDERLANDSE NOTATIE
          ======================================================================== */
+      function getBrusselsDateKey(date) {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: TIMEZONE,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(date);
+      }
+
       function getBrusselsParts(date) {
         const fmt = new Intl.DateTimeFormat('en-GB', {
           timeZone: TIMEZONE,
@@ -1039,11 +1096,7 @@
         for (const p of fmt.formatToParts(date)) {
           if (p.type !== 'literal') parts[p.type] = parseInt(p.value, 10);
         }
-        // Sommige browsers geven '24' voor middernacht
         if (parts.hour === 24) parts.hour = 0;
-        const yyyy = String(parts.year);
-        const mm = String(parts.month).padStart(2, '0');
-        const dd = String(parts.day).padStart(2, '0');
         return {
           year: parts.year,
           month: parts.month,
@@ -1051,7 +1104,7 @@
           hour: parts.hour,
           minute: parts.minute,
           second: parts.second,
-          dateStr: `${yyyy}-${mm}-${dd}`
+          dateStr: getBrusselsDateKey(date)
         };
       }
 
@@ -1082,12 +1135,11 @@
          3. TARIEFFORMULES
          ======================================================================== */
       function calcAllInCt(spotCt, cfg) {
-        return (1 + cfg.btw / 100) * (cfg.factor * spotCt + cfg.marge_ct) +
-               cfg.gsc_wkk_incl + cfg.nettarief_incl + cfg.accijns_incl;
+        return (cfg.factor * spotCt + cfg.margin_c) * (1 + cfg.btw / 100) + cfg.toeslagen_incl_btw;
       }
 
-      function calcInjectionCt(spotCt) {
-        return 1.01 * spotCt - 0.98;
+      function calcInjectionCt(spotCt, cfg) {
+        return cfg.inj_factor * spotCt - cfg.inj_deduction_c;
       }
 
       /* ========================================================================
@@ -1095,13 +1147,14 @@
          ======================================================================== */
       let settings = loadSettings();
       let state = {
-        selectedDay: 'today', // 'today' | 'tomorrow'
+        selectedDay: 'today',
         selectedHour: null,
         todayDateStr: '',
         tomorrowDateStr: '',
-        todayHours: [],     // array van 24 objecten: { hour, spotCt, quarters: [{minute, spotCt}] }
-        tomorrowHours: [],  // array van 24 objecten of leeg
+        todayHours: [],     // [{ hour, spotCt, quartersCt: [q0, q1, q2, q3] | null }]
+        tomorrowHours: [],
         sourceName: 'Laden…',
+        liveStatusText: '',
         isDemo: false,
         lastUpdated: null,
         silkKeepAlive: false,
@@ -1110,7 +1163,7 @@
       };
 
       /* ========================================================================
-         5. DATA OPHALEN (Energy-Charts -> Spotpuls -> Offline Demo)
+         5. DATA OPHALEN (./prices.json -> Energy-Charts API -> Offline Demo)
          ======================================================================== */
       async function fetchWithTimeout(url, timeoutMs = 8000) {
         const ctrl = new AbortController();
@@ -1124,8 +1177,47 @@
         }
       }
 
+      function parsePricesJsonDay(arr) {
+        if (!Array.isArray(arr) || arr.length < 20) return [];
+        const parsed = [];
+        for (const item of arr) {
+          if (typeof item.hour !== 'number' || typeof item.price_mwh !== 'number') continue;
+          const qCt = Array.isArray(item.quarters_mwh) && item.quarters_mwh.length > 0
+            ? item.quarters_mwh.map(v => v / 10)
+            : null;
+          parsed.push({
+            hour: item.hour,
+            spotCt: item.price_mwh / 10,
+            quartersCt: qCt
+          });
+        }
+        parsed.sort((a, b) => a.hour - b.hour);
+        return parsed.length >= 20 ? parsed : [];
+      }
+
+      async function fetchFromLocalPricesJson(todayKey, tomorrowKey) {
+        const data = await fetchWithTimeout('./prices.json?t=' + Date.now(), 6000);
+        if (!data || !data.days || typeof data.days !== 'object') {
+          throw new Error('Ongeldig prices.json schema');
+        }
+        const today = parsePricesJsonDay(data.days[todayKey]);
+        if (today.length < 20) {
+          throw new Error('Geen actuele data voor vandaag in prices.json');
+        }
+        const tomorrow = parsePricesJsonDay(data.days[tomorrowKey]);
+        const updDate = data.updated_at ? new Date(data.updated_at) : new Date();
+        const updParts = getBrusselsParts(Number.isNaN(updDate.getTime()) ? new Date() : updDate);
+        const hhmm = `${pad2(updParts.hour)}:${pad2(updParts.minute)}`;
+        return {
+          today,
+          tomorrow,
+          source: data.source || 'prices.json (Energy-Charts)',
+          liveStatusText: `Live • bijgewerkt ${hhmm}`,
+          updatedAt: updDate
+        };
+      }
+
       function groupPointsByBrusselsDay(points) {
-        // points: [{ tsMs, spotCt }]
         const byDay = {};
         for (const pt of points) {
           if (pt.spotCt === null || pt.spotCt === undefined || Number.isNaN(pt.spotCt)) continue;
@@ -1146,19 +1238,19 @@
               hoursArr.push({
                 hour: h,
                 spotCt: avg,
-                quarters: list.length >= 4 ? list : null
+                quartersCt: list.length >= 4 ? list.slice(0, 4).map(x => x.spotCt) : null
               });
             }
           }
-          if (hoursArr.length >= 23) {
+          if (hoursArr.length >= 20) {
             result[dateStr] = hoursArr;
           }
         }
         return result;
       }
 
-      async function fetchFromEnergyCharts(todayStr, tomorrowStr) {
-        const url = `https://api.energy-charts.info/price?bzn=BE&start=${todayStr}&end=${tomorrowStr}`;
+      async function fetchFromEnergyCharts(yesterdayKey, todayKey, tomorrowKey) {
+        const url = `https://api.energy-charts.info/price?bzn=BE&start=${yesterdayKey}&end=${tomorrowKey}`;
         const data = await fetchWithTimeout(url, 8500);
         if (!data || !Array.isArray(data.unix_seconds) || !Array.isArray(data.price)) {
           throw new Error('Ongeldig Energy-Charts antwoord');
@@ -1167,63 +1259,35 @@
         for (let i = 0; i < data.unix_seconds.length; i++) {
           const p = data.price[i];
           if (typeof p === 'number' && !Number.isNaN(p)) {
-            pts.push({ tsMs: data.unix_seconds[i] * 1000, spotCt: p / 10 }); // EUR/MWh -> c€/kWh
+            pts.push({ tsMs: data.unix_seconds[i] * 1000, spotCt: p / 10 });
           }
         }
         const grouped = groupPointsByBrusselsDay(pts);
-        if (!grouped[todayStr]) throw new Error('Geen data voor vandaag bij Energy-Charts');
+        if (!grouped[todayKey]) throw new Error('Geen data voor vandaag bij Energy-Charts');
+        const now = new Date();
+        const bp = getBrusselsParts(now);
         return {
-          today: grouped[todayStr],
-          tomorrow: grouped[tomorrowStr] || [],
-          source: 'Energy-Charts (Fraunhofer ISE)'
-        };
-      }
-
-      async function fetchFromSpotpuls(todayStr, tomorrowStr) {
-        const url = 'https://spotpuls.app/api/v1/prices?zone=BE';
-        const data = await fetchWithTimeout(url, 8500);
-        // Flexibel parsen voor mogelijke Spotpuls JSON-structuren
-        const rawList = Array.isArray(data) ? data : (data.prices || data.data || []);
-        if (!Array.isArray(rawList) || rawList.length === 0) {
-          throw new Error('Leeg Spotpuls antwoord');
-        }
-        const pts = [];
-        for (const item of rawList) {
-          const tsVal = item.timestamp || item.time || item.start || item.datetime || item.date;
-          let priceVal = item.price ?? item.value ?? item.eur_kwh ?? item.eur_mwh;
-          if (tsVal === undefined || priceVal === undefined || priceVal === null) continue;
-          const tsMs = typeof tsVal === 'number' ? (tsVal < 1e12 ? tsVal * 1000 : tsVal) : Date.parse(tsVal);
-          if (Number.isNaN(tsMs)) continue;
-          priceVal = Number(priceVal);
-          if (Number.isNaN(priceVal)) continue;
-          // Heuristiek: als waarde in EUR/kWh (bv. 0.17) -> *100, als EUR/MWh (bv. 177) -> /10
-          let spotCt;
-          if (item.eur_kwh !== undefined || (Math.abs(priceVal) < 2 && item.eur_mwh === undefined)) {
-            spotCt = priceVal * 100;
-          } else {
-            spotCt = priceVal / 10;
-          }
-          pts.push({ tsMs, spotCt });
-        }
-        const grouped = groupPointsByBrusselsDay(pts);
-        if (!grouped[todayStr]) throw new Error('Geen data voor vandaag bij Spotpuls');
-        return {
-          today: grouped[todayStr],
-          tomorrow: grouped[tomorrowStr] || [],
-          source: 'Spotpuls BE API'
+          today: grouped[todayKey],
+          tomorrow: grouped[tomorrowKey] || [],
+          source: 'Energy-Charts (Fraunhofer ISE)',
+          liveStatusText: `Live (Energy-Charts) • ${pad2(bp.hour)}:${pad2(bp.minute)}`,
+          updatedAt: now
         };
       }
 
       function buildDemoData() {
         return {
-          today: DEMO_SPOTS_CT.map((spotCt, hour) => ({ hour, spotCt, quarters: null })),
+          today: DEMO_SPOTS_MWH.map((mwh, hour) => ({ hour, spotCt: mwh / 10, quartersCt: null })),
           tomorrow: [],
-          source: 'Demodata (17 dec 2026)'
+          source: 'Demodata (17 dec 2026)',
+          liveStatusText: '',
+          updatedAt: new Date()
         };
       }
 
       async function loadPrices() {
         const nowParts = getBrusselsParts(new Date());
+        const yesterdayKey = addDaysDateStr(nowParts.dateStr, -1);
         state.todayDateStr = nowParts.dateStr;
         state.tomorrowDateStr = addDaysDateStr(nowParts.dateStr, 1);
 
@@ -1231,10 +1295,10 @@
         let isDemo = false;
 
         try {
-          result = await fetchFromEnergyCharts(state.todayDateStr, state.tomorrowDateStr);
+          result = await fetchFromLocalPricesJson(state.todayDateStr, state.tomorrowDateStr);
         } catch (err1) {
           try {
-            result = await fetchFromSpotpuls(state.todayDateStr, state.tomorrowDateStr);
+            result = await fetchFromEnergyCharts(yesterdayKey, state.todayDateStr, state.tomorrowDateStr);
           } catch (err2) {
             result = buildDemoData();
             isDemo = true;
@@ -1244,10 +1308,11 @@
         state.todayHours = result.today;
         state.tomorrowHours = result.tomorrow;
         state.sourceName = result.source;
+        state.liveStatusText = result.liveStatusText;
         state.isDemo = isDemo;
-        state.lastUpdated = new Date();
+        state.lastUpdated = result.updatedAt || new Date();
 
-        if (state.selectedDay === 'tomorrow' && state.tomorrowHours.length === 0) {
+        if (state.selectedDay === 'tomorrow' && state.tomorrowHours.length < 20) {
           state.selectedDay = 'today';
         }
 
@@ -1255,19 +1320,19 @@
       }
 
       /* ========================================================================
-         6. KLEURCLASSIFICATIE & BESTE BLOKKEN
+         6. KLEURCLASSIFICATIE (33% / 33% / 34% + <18 c€ altijd groen) & BLOKKEN
          ======================================================================== */
       function classifyDayPrices(hoursData) {
         const allIns = hoursData.map(d => calcAllInCt(d.spotCt, settings)).sort((a, b) => a - b);
-        const lowIdx = Math.floor(allIns.length * 0.30);
-        const highIdx = Math.floor(allIns.length * 0.70);
+        const lowIdx = Math.floor(allIns.length * 0.33);
+        const highIdx = Math.floor(allIns.length * 0.66);
         const lowCut = allIns[Math.max(0, lowIdx)];
         const highCut = allIns[Math.min(allIns.length - 1, highIdx)];
         return { lowCut, highCut };
       }
 
       function getTier(allInCt, cuts) {
-        if (allInCt <= cuts.lowCut) return 'green';
+        if (allInCt < 18 || allInCt <= cuts.lowCut) return 'green';
         if (allInCt >= cuts.highCut) return 'red';
         return 'orange';
       }
@@ -1332,7 +1397,7 @@
         const btnToday = document.getElementById('btnToday');
         const btnTomorrow = document.getElementById('btnTomorrow');
         const tomorrowHint = document.getElementById('tomorrowHint');
-        const hasTomorrow = state.tomorrowHours.length >= 23;
+        const hasTomorrow = state.tomorrowHours.length >= 20;
 
         btnTomorrow.disabled = !hasTomorrow;
         tomorrowHint.style.display = hasTomorrow ? 'none' : 'inline';
@@ -1341,7 +1406,10 @@
         btnToday.setAttribute('aria-selected', String(state.selectedDay === 'today'));
         btnTomorrow.setAttribute('aria-selected', String(state.selectedDay === 'tomorrow'));
 
-        // Demobanner
+        // Live-pil & Demobanner
+        const livePill = document.getElementById('livePill');
+        livePill.classList.toggle('live', !state.isDemo && Boolean(state.liveStatusText));
+        document.getElementById('livePillText').textContent = state.liveStatusText;
         document.getElementById('demoBanner').classList.toggle('visible', state.isDemo);
 
         const activeHours = state.selectedDay === 'today' ? state.todayHours : state.tomorrowHours;
@@ -1349,49 +1417,59 @@
 
         const cuts = classifyDayPrices(activeHours);
 
-        // --- KAART 1: NU (altijd op basis van vandaag) ---
-        const todayCuts = classifyDayPrices(state.todayHours);
-        const nowEntry = state.todayHours.find(d => d.hour === currentHour) || state.todayHours[0];
-        if (nowEntry) {
-          let activeSpot = nowEntry.spotCt;
-          let quarterSpot = null;
-          if (nowEntry.quarters && nowEntry.quarters.length >= 4) {
-            const qMin = Math.floor(currentMinute / 15) * 15;
-            const qObj = nowEntry.quarters.find(q => q.minute === qMin);
-            if (qObj) quarterSpot = qObj.spotCt;
+        // --- KAART 1: NU (op Vandaag) of DAGGEMIDDELDE MORGEN (op Morgen) ---
+        const cardNow = document.getElementById('cardNow');
+        const badge = document.getElementById('nowBadge');
+        const qInfo = document.getElementById('nowQuarterInfo');
+
+        if (state.selectedDay === 'today') {
+          const nowEntry = state.todayHours.find(d => d.hour === currentHour) || state.todayHours[0];
+          if (nowEntry) {
+            const activeSpot = nowEntry.spotCt;
+            const nowAllIn = calcAllInCt(activeSpot, settings);
+            const nowInject = calcInjectionCt(activeSpot, settings);
+            const tier = getTier(nowAllIn, cuts);
+
+            cardNow.className = `card card-now status-${tier}`;
+            badge.className = `badge ${tier}`;
+            if (tier === 'green') badge.textContent = 'Goedkoop • Nu draaien';
+            else if (tier === 'orange') badge.textContent = 'Gemiddeld • Prima';
+            else badge.textContent = 'Duur • Liever wachten';
+
+            document.getElementById('nowCardLabel').textContent = `NU (${pad2(currentHour)}:00 – ${pad2((currentHour + 1) % 24)}:00)`;
+            document.getElementById('nowPrice').textContent = fmtNum(nowAllIn, 1);
+            document.getElementById('nowSpot').textContent = `${fmtNum(activeSpot, 2)} c€`;
+            document.getElementById('nowInject').textContent = `${fmtNum(nowInject, 2)} c€`;
+
+            if (nowEntry.quartersCt && nowEntry.quartersCt.length === 4) {
+              const qIdx = Math.min(3, Math.floor(currentMinute / 15));
+              qInfo.style.display = 'inline';
+              document.getElementById('nowQuarterPrice').textContent = `${fmtNum(calcAllInCt(nowEntry.quartersCt[qIdx], settings), 1)} c€`;
+            } else {
+              qInfo.style.display = 'none';
+            }
           }
+        } else {
+          const avgSpot = activeHours.reduce((s, d) => s + d.spotCt, 0) / activeHours.length;
+          const avgAllIn = calcAllInCt(avgSpot, settings);
+          const avgInject = calcInjectionCt(avgSpot, settings);
+          const tier = getTier(avgAllIn, cuts);
 
-          const nowAllIn = calcAllInCt(activeSpot, settings);
-          const nowInject = calcInjectionCt(activeSpot);
-          const tier = getTier(nowAllIn, todayCuts);
-
-          const cardNow = document.getElementById('cardNow');
           cardNow.className = `card card-now status-${tier}`;
-
-          const badge = document.getElementById('nowBadge');
           badge.className = `badge ${tier}`;
-          if (tier === 'green') badge.textContent = 'Goedkoop • Ideaal om te draaien';
-          else if (tier === 'orange') badge.textContent = 'Gemiddeld • Kan wel';
-          else badge.textContent = 'Duur • Liever wachten';
+          badge.textContent = 'Morgen • 24u gemiddelde';
 
-          document.getElementById('nowCardLabel').textContent = `NU (${pad2(currentHour)}:00 – ${pad2((currentHour + 1) % 24)}:00)`;
-          document.getElementById('nowPrice').textContent = fmtNum(nowAllIn, 1);
-          document.getElementById('nowSpot').textContent = `${fmtNum(activeSpot, 2)} c€`;
-          document.getElementById('nowInject').textContent = `${fmtNum(nowInject, 2)} c€`;
-
-          const qInfo = document.getElementById('nowQuarterInfo');
-          if (quarterSpot !== null) {
-            qInfo.style.display = 'inline';
-            document.getElementById('nowQuarterPrice').textContent = `${fmtNum(calcAllInCt(quarterSpot, settings), 1)} c€`;
-          } else {
-            qInfo.style.display = 'none';
-          }
+          document.getElementById('nowCardLabel').textContent = 'DAGGEMIDDELDE MORGEN';
+          document.getElementById('nowPrice').textContent = fmtNum(avgAllIn, 1);
+          document.getElementById('nowSpot').textContent = `${fmtNum(avgSpot, 2)} c€`;
+          document.getElementById('nowInject').textContent = `${fmtNum(avgInject, 2)} c€`;
+          qInfo.style.display = 'none';
         }
 
         // --- KAART 2 & 3: WASMACHINE (2u) & VAATWASSER (3u) ---
         const searchStartHour = state.selectedDay === 'today' ? currentHour : 0;
-        const best2 = findBestBlock(activeHours, 2, searchStartHour);
-        const best3 = findBestBlock(activeHours, 3, searchStartHour);
+        const best2 = findBestBlock(activeHours, settings.washer_hours, searchStartHour);
+        const best3 = findBestBlock(activeHours, settings.dishwasher_hours, searchStartHour);
 
         document.getElementById('washerKwhLabel').textContent = fmtNum(settings.washer_kwh, 1);
         document.getElementById('dishwasherKwhLabel').textContent = fmtNum(settings.dishwasher_kwh, 1);
@@ -1403,7 +1481,7 @@
           const isNow = state.selectedDay === 'today' && best2.startHour === currentHour;
           const wb = document.getElementById('washerBadge');
           wb.className = isNow ? 'badge green' : 'badge accent';
-          wb.textContent = isNow ? 'Nu starten!' : (state.selectedDay === 'today' ? 'Beste vanaf nu' : 'Beste morgen');
+          wb.textContent = isNow ? 'Nu starten!' : (state.selectedDay === 'today' ? 'Beste vanaf nu' : 'Beste hele dag');
         } else {
           document.getElementById('washerSlot').textContent = 'Geen 2u-blok meer';
           document.getElementById('washerAvg').textContent = '—';
@@ -1418,7 +1496,7 @@
           const isNow = state.selectedDay === 'today' && best3.startHour === currentHour;
           const db = document.getElementById('dishwasherBadge');
           db.className = isNow ? 'badge green' : 'badge accent';
-          db.textContent = isNow ? 'Nu starten!' : (state.selectedDay === 'today' ? 'Beste vanaf nu' : 'Beste morgen');
+          db.textContent = isNow ? 'Nu starten!' : (state.selectedDay === 'today' ? 'Beste vanaf nu' : 'Beste hele dag');
         } else {
           document.getElementById('dishwasherSlot').textContent = 'Geen 3u-blok meer';
           document.getElementById('dishwasherAvg').textContent = '—';
@@ -1515,12 +1593,21 @@
         const selEntry = activeHours.find(d => d.hour === state.selectedHour);
         if (selEntry) {
           const allIn = calcAllInCt(selEntry.spotCt, settings);
-          const inject = calcInjectionCt(selEntry.spotCt);
+          const inject = calcInjectionCt(selEntry.spotCt, settings);
           document.getElementById('detailHourLabel').innerHTML =
             `Geselecteerd uur (${dayWord}): <strong>${pad2(selEntry.hour)}:00 – ${pad2((selEntry.hour + 1) % 24)}:00</strong>`;
           document.getElementById('detailAllIn').textContent = `${fmtNum(allIn, 2)} c€/kWh`;
           document.getElementById('detailSpot').textContent = `${fmtNum(selEntry.spotCt, 2)} c€/kWh`;
           document.getElementById('detailInject').textContent = `${fmtNum(inject, 2)} c€/kWh`;
+
+          const qWrap = document.getElementById('detailQuartersWrap');
+          if (selEntry.quartersCt && selEntry.quartersCt.length === 4) {
+            qWrap.style.display = 'inline';
+            document.getElementById('detailQuarters').textContent =
+              selEntry.quartersCt.map(q => fmtNum(calcAllInCt(q, settings), 1)).join(' / ') + ' c€';
+          } else {
+            qWrap.style.display = 'none';
+          }
         }
 
         // --- FOOTER ---
@@ -1628,11 +1715,11 @@
          ======================================================================== */
       function openSettings() {
         document.getElementById('inpFactor').value = settings.factor;
-        document.getElementById('inpMarge').value = settings.marge_ct;
+        document.getElementById('inpMarge').value = settings.margin_c;
         document.getElementById('inpBtw').value = settings.btw;
-        document.getElementById('inpGsc').value = settings.gsc_wkk_incl;
-        document.getElementById('inpNet').value = settings.nettarief_incl;
-        document.getElementById('inpAccijns').value = settings.accijns_incl;
+        document.getElementById('inpToeslagen').value = settings.toeslagen_incl_btw;
+        document.getElementById('inpInjFactor').value = settings.inj_factor;
+        document.getElementById('inpInjDeduction').value = settings.inj_deduction_c;
         document.getElementById('inpWasherKwh').value = settings.washer_kwh;
         document.getElementById('inpDishwasherKwh').value = settings.dishwasher_kwh;
         document.getElementById('settingsModal').classList.add('open');
@@ -1648,16 +1735,16 @@
           const v = parseFloat(document.getElementById(id).value);
           return Number.isNaN(v) ? fallback : v;
         };
-        const newAccijns = parseNum('inpAccijns', defaults.accijns_incl);
         settings = {
           factor: parseNum('inpFactor', defaults.factor),
-          marge_ct: parseNum('inpMarge', defaults.marge_ct),
+          margin_c: parseNum('inpMarge', defaults.margin_c),
           btw: parseNum('inpBtw', defaults.btw),
-          gsc_wkk_incl: parseNum('inpGsc', defaults.gsc_wkk_incl),
-          nettarief_incl: parseNum('inpNet', defaults.nettarief_incl),
-          accijns_incl: newAccijns,
-          accijns_custom: Math.abs(newAccijns - defaults.accijns_incl) > 0.001,
+          toeslagen_incl_btw: parseNum('inpToeslagen', defaults.toeslagen_incl_btw),
+          inj_factor: parseNum('inpInjFactor', defaults.inj_factor),
+          inj_deduction_c: parseNum('inpInjDeduction', defaults.inj_deduction_c),
+          washer_hours: defaults.washer_hours,
           washer_kwh: Math.max(0.1, parseNum('inpWasherKwh', defaults.washer_kwh)),
+          dishwasher_hours: defaults.dishwasher_hours,
           dishwasher_kwh: Math.max(0.1, parseNum('inpDishwasherKwh', defaults.dishwasher_kwh))
         };
         saveSettings(settings);
@@ -1682,7 +1769,7 @@
       });
 
       document.getElementById('btnTomorrow').addEventListener('click', () => {
-        if (state.tomorrowHours.length >= 23) {
+        if (state.tomorrowHours.length >= 20) {
           state.selectedDay = 'tomorrow';
           state.selectedHour = null;
           renderAll();
@@ -1706,7 +1793,7 @@
       // Start: laad direct prijzen en zet periodieke timers
       loadPrices();
 
-      // Ververs klok en actief uur elke minuut
+      // Ververs klok en actief uur elke 30 seconden
       let lastKnownHour = getBrusselsParts(new Date()).hour;
       let lastKnownDate = getBrusselsParts(new Date()).dateStr;
       setInterval(() => {
@@ -1715,9 +1802,6 @@
         if (bp.dateStr !== lastKnownDate) {
           lastKnownDate = bp.dateStr;
           lastKnownHour = bp.hour;
-          if (!settings.accijns_custom) {
-            settings.accijns_incl = getDefaultAccijnsForYear(bp.year);
-          }
           loadPrices();
         } else if (bp.hour !== lastKnownHour) {
           lastKnownHour = bp.hour;
