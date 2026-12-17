@@ -469,20 +469,19 @@
 
     /* Balkgrafiek raster: vaste compacte hoogte voor Echo Show 8 (960x600 / 1280x800) */
     .chart-wrap {
-      flex: 1 1 0;
-      min-height: 175px;
       width: 100%;
       display: flex;
       flex-direction: column;
+      margin-top: 2px;
     }
 
     .bars-grid {
-      height: 100%;
       width: 100%;
       display: grid;
       grid-template-columns: repeat(24, 1fr);
       gap: 2px;
-      padding-top: 15px;
+      padding-top: 14px;
+      align-items: end;
     }
 
     .bar-col {
@@ -506,13 +505,23 @@
     }
 
     .bar-value {
-      font-size: 0.56rem;
-      font-weight: 800;
+      font-size: 0.72rem;
+      font-weight: 900;
       font-variant-numeric: tabular-nums;
       color: var(--text-primary);
-      margin-bottom: 2px;
-      white-space: nowrap;
-      line-height: 1;
+      margin-bottom: 3px;
+      text-align: center;
+      line-height: 1.05;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bar-value .unit-sub {
+      font-size: 0.52rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
     }
 
     .bar-col.past .bar-value {
@@ -522,7 +531,7 @@
     /* Vaste hoogte binnen .bar-col zodat fill.style.height (in px of %) direct werkt */
     .bar-track {
       width: 100%;
-      height: 146px;
+      height: 162px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -587,17 +596,29 @@
     .slot-markers {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       width: 100%;
-      margin-top: 2px;
-      height: 8px;
+      margin-top: 3px;
+      height: 12px;
     }
 
     .slot-bar {
-      height: 3px;
+      height: 5px;
       width: 100%;
-      border-radius: 2px;
+      border-radius: 3px;
       background: transparent;
+    }
+
+    .bar-col.slot-washer .bar-fill {
+      box-shadow: inset 0 0 0 2.5px var(--washer), 0 0 10px rgba(56, 189, 248, 0.45);
+    }
+
+    .bar-col.slot-dishwasher .bar-fill {
+      box-shadow: inset 0 0 0 2.5px var(--dishwasher), 0 0 10px rgba(168, 85, 247, 0.45);
+    }
+
+    .bar-col.slot-washer.slot-dishwasher .bar-fill {
+      box-shadow: inset 0 0 0 2.5px var(--washer), 0 0 0 2px var(--dishwasher), 0 0 12px rgba(168, 85, 247, 0.5);
     }
 
     .slot-bar.washer { background: var(--washer); }
@@ -1535,7 +1556,7 @@
         }
 
         const isMobile = window.innerWidth <= 900;
-        const maxTrackPx = isMobile ? 165 : 146;
+        const maxTrackPx = isMobile ? 165 : 162;
 
         for (const d of activeHours) {
           const allIn = calcAllInCt(d.spotCt, settings);
@@ -1543,12 +1564,20 @@
           const isCurrent = state.selectedDay === 'today' && d.hour === currentHour;
           const isPast = state.selectedDay === 'today' && d.hour < currentHour;
           const isSelected = d.hour === state.selectedHour;
+          const isWasher = washerSet.has(d.hour);
+          const isDishwasher = dishwasherSet.has(d.hour);
 
           const ratio = Math.max(0.14, Math.min(1, (allIn - Math.min(0, minVal)) / span));
           const barPx = Math.max(8, Math.round(ratio * maxTrackPx));
 
           const col = document.createElement('div');
-          col.className = 'bar-col' + (isCurrent ? ' current' : '') + (isPast ? ' past' : '') + (isSelected ? ' selected' : '');
+          col.className =
+            'bar-col' +
+            (isCurrent ? ' current' : '') +
+            (isPast ? ' past' : '') +
+            (isSelected ? ' selected' : '') +
+            (isWasher ? ' slot-washer' : '') +
+            (isDishwasher ? ' slot-dishwasher' : '');
           col.setAttribute('role', 'button');
           col.setAttribute('tabindex', '0');
           col.setAttribute('aria-label', `${pad2(d.hour)} uur: ${fmtNum(allIn, 1)} cent per kWh`);
@@ -1562,7 +1591,7 @@
 
           const valEl = document.createElement('div');
           valEl.className = 'bar-value';
-          valEl.textContent = `${Math.round(allIn)}kwh`;
+          valEl.innerHTML = `<span>${Math.round(allIn)}</span><span class="unit-sub">kWh</span>`;
           col.appendChild(valEl);
 
           const track = document.createElement('div');
