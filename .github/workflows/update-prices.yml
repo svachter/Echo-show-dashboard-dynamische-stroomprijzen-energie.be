@@ -1,0 +1,62 @@
+name: Update prijzen & Deploy Dashboard
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    - cron: "10 0 * * *"
+    - cron: "15 12 * * *"
+    - cron: "15 13 * * *"
+    - cron: "15 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Belgische day-ahead prijzen
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          touch _site/.nojekyll
+
+          TODAY=$(TZ="Europe/Brussels" date +%Y-%m-%d)
+          TOMORROW=$(TZ="Europe/Brussels" date -d "+1 day" +%Y-%m-%d)
+
+          echo "Ophalen voor $TODAY t/m $TOMORROW..."
+          if curl -fsS "https://api.energy-charts.info/price?bzn=BE&start=${TODAY}&end=${TOMORROW}" -o _site/prices_tmp.json \
+             && jq -e '(.unix_seconds | length > 0) and (.price | length > 0)' _site/prices_tmp.json > /dev/null; then
+            mv _site/prices_tmp.json _site/prices.json
+          else
+            echo "Morgen nog niet beschikbaar, ophalen voor alleen $TODAY..."
+            curl -fsS "https://api.energy-charts.info/price?bzn=BE&start=${TODAY}&end=${TODAY}" -o _site/prices_tmp.json
+            jq -e '(.unix_seconds | length > 0) and (.price | length > 0)' _site/prices_tmp.json > /dev/null
+            mv _site/prices_tmp.json _site/prices.json
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
