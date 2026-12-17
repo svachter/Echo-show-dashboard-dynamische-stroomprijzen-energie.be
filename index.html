@@ -57,14 +57,14 @@
       background-color: var(--bg-app);
       color: var(--text-primary);
       font-family: var(--font);
-      overflow: hidden; /* 100vh zonder scrollen op Echo Show / landschap */
+      overflow: hidden;
       line-height: 1.25;
     }
 
     /* Hoofdcontainer: 4 rijen (Header, 3 Kaarten, 24u Grafiek, Footer) */
     .app {
       display: grid;
-      grid-template-rows: auto auto 1fr auto;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
       gap: 8px;
       height: 100vh;
       width: 100vw;
@@ -366,7 +366,9 @@
       padding: 8px 14px 6px;
       display: flex;
       flex-direction: column;
-      min-height: 0; /* cruciaal voor grid 1fr */
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
       box-shadow: var(--shadow);
     }
 
@@ -377,6 +379,7 @@
       gap: 8px;
       margin-bottom: 4px;
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .chart-title-group {
@@ -462,27 +465,30 @@
       gap: 5px;
     }
 
-    /* Balkgrafiek raster */
+    /* Balkgrafiek raster: expliciete hoogte binnen .chart-card */
     .chart-wrap {
-      flex: 1;
-      min-height: 0;
+      flex: 1 1 0;
+      min-height: 90px;
+      max-height: 100%;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      justify-content: stretch;
+      overflow: hidden;
     }
 
     .bars-grid {
-      flex: 1;
-      min-height: 0;
+      height: 100%;
+      width: 100%;
       display: grid;
       grid-template-columns: repeat(24, 1fr);
       gap: 5px;
-      align-items: end;
-      padding-top: 18px; /* ruimte voor NU-badge & waarde */
+      align-items: stretch;
+      padding-top: 18px;
     }
 
     .bar-col {
       height: 100%;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -508,19 +514,21 @@
       color: var(--text-primary);
       margin-bottom: 3px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .bar-col.past .bar-value {
       color: var(--text-secondary);
     }
 
+    /* .bar-track krijgt expliciete flex-basis 0 zodat % hoogte op .bar-fill werkt */
     .bar-track {
       width: 100%;
-      flex: 1;
+      flex: 1 1 0;
+      min-height: 24px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      min-height: 0;
     }
 
     .bar-fill {
@@ -571,6 +579,7 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--text-secondary);
+      flex-shrink: 0;
     }
 
     .bar-col.current .bar-hour {
@@ -586,6 +595,7 @@
       width: 100%;
       margin-top: 3px;
       height: 9px;
+      flex-shrink: 0;
     }
 
     .slot-bar {
@@ -612,6 +622,7 @@
       font-size: 0.78rem;
       color: var(--text-secondary);
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .detail-strip strong {
@@ -637,6 +648,7 @@
       font-size: 0.72rem;
       color: var(--text-secondary);
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .footer-tip {
@@ -808,7 +820,12 @@
         grid-template-columns: 1fr;
       }
       .chart-card {
+        height: auto;
         min-height: 340px;
+      }
+      .chart-wrap {
+        flex: none;
+        height: 220px;
       }
       .bars-grid {
         gap: 3px;
@@ -1039,7 +1056,7 @@
       'use strict';
 
       /* ========================================================================
-1. CONFIGURATIE, STANDAARDWAARDEN & REFERENTIEDATA
+         1. CONFIGURATIE, STANDAARDWAARDEN & REFERENTIEDATA
          ======================================================================== */
       const TIMEZONE = 'Europe/Brussels';
       const STORAGE_KEY = 'energie_be_dashboard_settings_v2';
@@ -1086,7 +1103,7 @@
       }
 
       /* ========================================================================
-2. TIJDZONE-HELPERS (Europe/Brussels) & NEDERLANDSE NOTATIE
+         2. TIJDZONE-HELPERS (Europe/Brussels) & NEDERLANDSE NOTATIE
          ======================================================================== */
       function getBrusselsDateKey(date) {
         return new Intl.DateTimeFormat('en-CA', {
@@ -1148,7 +1165,7 @@
       }
 
       /* ========================================================================
-3. TARIEFFORMULES
+         3. TARIEFFORMULES
          ======================================================================== */
       function calcAllInCt(spotCt, cfg) {
         return (cfg.factor * spotCt + cfg.margin_c) * (1 + cfg.btw / 100) + cfg.toeslagen_incl_btw;
@@ -1159,7 +1176,7 @@
       }
 
       /* ========================================================================
-4. APPLICATIESTATUS
+         4. APPLICATIESTATUS
          ======================================================================== */
       let settings = loadSettings();
       let state = {
@@ -1179,7 +1196,7 @@
       };
 
       /* ========================================================================
-5. DATA OPHALEN (./prices.json -> Energy-Charts API -> Offline Demo)
+         5. DATA OPHALEN (./prices.json -> Energy-Charts API -> Offline Demo)
          ======================================================================== */
       async function fetchWithTimeout(url, timeoutMs = 8000) {
         const ctrl = new AbortController();
@@ -1364,7 +1381,7 @@
       }
 
       /* ========================================================================
-6. KLEURCLASSIFICATIE (33% / 33% / 34% + <18 c€ altijd groen) & BLOKKEN
+         6. KLEURCLASSIFICATIE (33% / 33% / 34% + <18 c€ altijd groen) & BLOKKEN
          ======================================================================== */
       function classifyDayPrices(hoursData) {
         const allIns = hoursData.map(d => calcAllInCt(d.spotCt, settings)).sort((a, b) => a - b);
@@ -1388,7 +1405,6 @@
         let best = null;
         for (let i = 0; i <= eligible.length - blockSize; i++) {
           const slice = eligible.slice(i, i + blockSize);
-          // Controleer of uren aaneengesloten zijn
           let contiguous = true;
           for (let j = 1; j < slice.length; j++) {
             if (slice[j].hour !== slice[j - 1].hour + 1) {
@@ -1413,7 +1429,7 @@
       }
 
       /* ========================================================================
-7. RENDERING
+         7. RENDERING
          ======================================================================== */
       function updateClock() {
         const now = new Date();
@@ -1574,7 +1590,6 @@
           const isPast = state.selectedDay === 'today' && d.hour < currentHour;
           const isSelected = d.hour === state.selectedHour;
 
-          // Hoogtepercentage (minimaal 12% zodat balk altijd goed zichtbaar blijft)
           const pct = Math.max(12, Math.min(100, ((allIn - Math.min(0, minVal)) / span) * 100));
 
           const col = document.createElement('div');
@@ -1665,9 +1680,8 @@
       }
 
       /* ========================================================================
-8. SCHERM AANHOUDEN (SILK KEEP-ALIVE: STILLE WAV + WAKE LOCK API)
+         8. SCHERM AANHOUDEN (SILK KEEP-ALIVE: STILLE WAV + WAKE LOCK API)
          ======================================================================== */
-      // Minimale geldige 1-seconde stille mono WAV (8 kHz, 8-bit PCM, 0x80 = stilte)
       function createSilentWavDataUri() {
         const sampleRate = 8000;
         const numSamples = 8000;
@@ -1683,17 +1697,17 @@
         writeStr(8, 'WAVE');
         writeStr(12, 'fmt ');
         view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true); // PCM
-        view.setUint16(22, 1, true); // Mono
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
         view.setUint32(24, sampleRate, true);
         view.setUint32(28, sampleRate, true);
         view.setUint16(32, 1, true);
-        view.setUint16(34, 8, true); // 8-bit
+        view.setUint16(34, 8, true);
         writeStr(36, 'data');
         view.setUint32(40, numSamples, true);
 
         for (let i = 0; i < numSamples; i++) {
-          view.setUint8(44 + i, 128); // Stilte in unsigned 8-bit PCM
+          view.setUint8(44 + i, 128);
         }
 
         let binary = '';
@@ -1707,7 +1721,6 @@
         const label = document.getElementById('silkState');
 
         if (!state.silkKeepAlive) {
-          // Aanzetten
           try {
             if (!state.silentAudio) {
               state.silentAudio = new Audio(createSilentWavDataUri());
@@ -1715,23 +1728,18 @@
               state.silentAudio.volume = 0.01;
             }
             await state.silentAudio.play();
-          } catch (e) {
-            // Audio play kan op sommige browsers geblokkeerd zijn; WakeLock probeert alsnog
-          }
+          } catch (e) {}
 
           if ('wakeLock' in navigator) {
             try {
               state.wakeLock = await navigator.wakeLock.request('screen');
-            } catch (e) {
-              // WakeLock niet ondersteund of geweigerd
-            }
+            } catch (e) {}
           }
 
           state.silkKeepAlive = true;
           btn.classList.add('on');
           label.textContent = 'AAN';
         } else {
-          // Uitzetten
           if (state.silentAudio) {
             state.silentAudio.pause();
             state.silentAudio.currentTime = 0;
@@ -1748,7 +1756,6 @@
         }
       }
 
-      // Heractiveer WakeLock als tab weer zichtbaar wordt
       document.addEventListener('visibilitychange', async () => {
         if (state.silkKeepAlive && document.visibilityState === 'visible' && 'wakeLock' in navigator) {
           try {
@@ -1758,7 +1765,7 @@
       });
 
       /* ========================================================================
-9. INSTELLINGEN MODAL
+         9. INSTELLINGEN MODAL
          ======================================================================== */
       function openSettings() {
         document.getElementById('inpFactor').value = settings.factor;
@@ -1814,7 +1821,7 @@
       }
 
       /* ========================================================================
-10. EVENT LISTENERS & TIMERS
+         10. EVENT LISTENERS & TIMERS
          ======================================================================== */
       document.getElementById('btnToday').addEventListener('click', () => {
         state.selectedDay = 'today';
