@@ -1009,7 +1009,10 @@
       </p>
 
       <div class="modal-actions">
-        <button id="btnResetDefaults" class="btn">Herstel Energie.be standaard</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnApply2027" class="btn">Tarief 2027 toepassen (11,35 c€)</button>
+          <button id="btnResetDefaults" class="btn">Herstel standaardwaarden</button>
+        </div>
         <div style="display:flex; gap:8px;">
           <button id="btnCancelSettings" class="btn">Annuleren</button>
           <button id="btnSaveSettings" class="btn btn-primary">Opslaan</button>
@@ -1197,23 +1200,51 @@
 
       async function fetchFromLocalPricesJson(todayKey, tomorrowKey) {
         const data = await fetchWithTimeout('./prices.json?t=' + Date.now(), 6000);
-        if (!data || !data.days || typeof data.days !== 'object') {
-          throw new Error('Ongeldig prices.json schema');
+        if (!data || typeof data !== 'object') {
+          throw new Error('Ongeldig prices.json bestand');
         }
-        const today = parsePricesJsonDay(data.days[todayKey]);
+
+        // 1. Primair: ruwe Energy-Charts JSON structuur (unix_seconds + price in EUR/MWh)
+        if (Array.isArray(data.unix_seconds) && Array.isArray(data.price)) {
+          const pts = [];
+          const len = Math.min(data.unix_seconds.length, data.price.length);
+          for (let i = 0; i < len; i++) {
+            const ts = data.unix_seconds[i];
+            const p = data.price[i];
+            if (typeof ts === 'number' && typeof p === 'number' && !Number.isNaN(p)) {
+              pts.push({ tsMs: ts * 1000, spotCt: p / 10 });
+            }
+          }
+          const grouped = groupPointsByBrusselsDay(pts);
+          const today = grouped[todayKey] || [];
+          if (today.length < 20) {
+            throw new Error('Geen actuele data voor vandaag in prices.json');
+          }
+          const tomorrow = grouped[tomorrowKey] || [];
+          return {
+            today,
+            tomorrow,
+            source: 'Live (prices.json)',
+            liveStatusText: 'Live • prices.json',
+            updatedAt: new Date()
+          };
+        }
+
+        // 2. Fallback: voorgeformatteerd data.days of data.today / data.tomorrow schema
+        const rawToday = (data.days && data.days[todayKey]) || data.today;
+        const rawTomorrow = (data.days && data.days[tomorrowKey]) || data.tomorrow;
+        const today = parsePricesJsonDay(rawToday);
         if (today.length < 20) {
           throw new Error('Geen actuele data voor vandaag in prices.json');
         }
-        const tomorrow = parsePricesJsonDay(data.days[tomorrowKey]);
+        const tomorrow = parsePricesJsonDay(rawTomorrow);
         const updDate = data.updated_at ? new Date(data.updated_at) : new Date();
-        const updParts = getBrusselsParts(Number.isNaN(updDate.getTime()) ? new Date() : updDate);
-        const hhmm = `${pad2(updParts.hour)}:${pad2(updParts.minute)}`;
         return {
           today,
           tomorrow,
-          source: data.source || 'prices.json (Energy-Charts)',
-          liveStatusText: `Live • bijgewerkt ${hhmm}`,
-          updatedAt: updDate
+          source: data.source || 'Live (prices.json)',
+          liveStatusText: 'Live • prices.json',
+          updatedAt: Number.isNaN(updDate.getTime()) ? new Date() : updDate
         };
       }
 
@@ -1603,8 +1634,11 @@
           const qWrap = document.getElementById('detailQuartersWrap');
           if (selEntry.quartersCt && selEntry.quartersCt.length === 4) {
             qWrap.style.display = 'inline';
+            const qLabels = [':00', ':15', ':30', ':45'];
             document.getElementById('detailQuarters').textContent =
-              selEntry.quartersCt.map(q => fmtNum(calcAllInCt(q, settings), 1)).join(' / ') + ' c€';
+              selEntry.quartersCt
+                .map((q, idx) => `${qLabels[idx]} ${fmtNum(calcAllInCt(q, settings), 1)}`)
+                .join(' / ') + ' c€';
           } else {
             qWrap.style.display = 'none';
           }
@@ -1759,6 +1793,13 @@
         renderAll();
       }
 
+      function apply2027Tariff() {
+        settings.toeslagen_incl_btw = 11.35;
+        saveSettings(settings);
+        document.getElementById('inpToeslagen').value = settings.toeslagen_incl_btw;
+        renderAll();
+      }
+
       /* ========================================================================
          10. EVENT LISTENERS & TIMERS
          ======================================================================== */
@@ -1785,7 +1826,7 @@
       document.getElementById('btnCancelSettings').addEventListener('click', closeSettings);
       document.getElementById('btnSaveSettings').addEventListener('click', applySettingsFromModal);
       document.getElementById('btnResetDefaults').addEventListener('click', resetDefaultSettings);
-
+      document.getElementById('btnApply2027').addEventListener('click', apply2027Tariff);
       document.getElementById('settingsModal').addEventListener('click', (e) => {
         if (e.target.id === 'settingsModal') closeSettings();
       });
