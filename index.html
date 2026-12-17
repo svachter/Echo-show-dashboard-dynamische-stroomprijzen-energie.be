@@ -366,11 +366,12 @@
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 7px 12px 6px;
+      padding: 8px 12px 7px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      flex-shrink: 0;
+      flex: 1 1 0;
+      min-height: 0;
       box-shadow: var(--shadow);
     }
 
@@ -468,7 +469,8 @@
 
     /* Balkgrafiek raster: vaste compacte hoogte voor Echo Show 8 (960x600 / 1280x800) */
     .chart-wrap {
-      height: 184px;
+      flex: 1 1 0;
+      min-height: 175px;
       width: 100%;
       display: flex;
       flex-direction: column;
@@ -520,7 +522,7 @@
     /* Vaste hoogte binnen .bar-col zodat fill.style.height (in px of %) direct werkt */
     .bar-track {
       width: 100%;
-      height: 126px;
+      height: 146px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -1520,303 +1522,3 @@
         const maxVal = Math.max(...values, 10);
         const minVal = Math.min(...values, 0);
         const span = Math.max(maxVal - Math.min(0, minVal), 1);
-
-        const washerSet = new Set(best2 ? best2.hours : []);
-        const dishwasherSet = new Set(best3 ? best3.hours : []);
-
-        if (state.selectedHour === null || !activeHours.some(d => d.hour === state.selectedHour)) {
-          state.selectedHour = state.selectedDay === 'today' ? currentHour : (best2 ? best2.startHour : 0);
-        }
-
-        const isMobile = window.innerWidth <= 900;
-        const maxTrackPx = isMobile ? 155 : 126;
-
-        for (const d of activeHours) {
-          const allIn = calcAllInCt(d.spotCt, settings);
-          const tier = getTier(allIn, cuts);
-          const isCurrent = state.selectedDay === 'today' && d.hour === currentHour;
-          const isPast = state.selectedDay === 'today' && d.hour < currentHour;
-          const isSelected = d.hour === state.selectedHour;
-
-          const ratio = Math.max(0.14, Math.min(1, (allIn - Math.min(0, minVal)) / span));
-          const barPx = Math.max(8, Math.round(ratio * maxTrackPx));
-
-          const col = document.createElement('div');
-          col.className = 'bar-col' + (isCurrent ? ' current' : '') + (isPast ? ' past' : '') + (isSelected ? ' selected' : '');
-          col.setAttribute('role', 'button');
-          col.setAttribute('tabindex', '0');
-          col.setAttribute('aria-label', `${pad2(d.hour)} uur: ${fmtNum(allIn, 1)} cent per kWh`);
-
-          if (isCurrent) {
-            const tag = document.createElement('div');
-            tag.className = 'now-tag';
-            tag.textContent = 'NU';
-            col.appendChild(tag);
-          }
-
-          const valEl = document.createElement('div');
-          valEl.className = 'bar-value';
-          valEl.textContent = `${Math.round(allIn)}kwh`;
-          col.appendChild(valEl);
-
-          const track = document.createElement('div');
-          track.className = 'bar-track';
-          const fill = document.createElement('div');
-          fill.className = `bar-fill ${tier}`;
-          fill.style.height = `${barPx}px`;
-          track.appendChild(fill);
-          col.appendChild(track);
-
-          const hrEl = document.createElement('div');
-          hrEl.className = 'bar-hour';
-          hrEl.textContent = `${pad2(d.hour)}u`;
-          col.appendChild(hrEl);
-
-          const markers = document.createElement('div');
-          markers.className = 'slot-markers';
-          const m1 = document.createElement('div');
-          m1.className = 'slot-bar' + (washerSet.has(d.hour) ? ' washer' : '');
-          const m2 = document.createElement('div');
-          m2.className = 'slot-bar' + (dishwasherSet.has(d.hour) ? ' dishwasher' : '');
-          markers.appendChild(m1);
-          markers.appendChild(m2);
-          col.appendChild(markers);
-
-          const selectThis = () => {
-            state.selectedHour = d.hour;
-            renderAll();
-          };
-          col.addEventListener('click', selectThis);
-          col.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              selectThis();
-            }
-          });
-
-          barsGrid.appendChild(col);
-        }
-
-        const selEntry = activeHours.find(d => d.hour === state.selectedHour);
-        if (selEntry) {
-          const allIn = calcAllInCt(selEntry.spotCt, settings);
-          const inject = calcInjectionCt(selEntry.spotCt, settings);
-          document.getElementById('detailHourLabel').innerHTML =
-            `Geselecteerd uur (${dayWord}): <strong>${pad2(selEntry.hour)}:00 – ${pad2((selEntry.hour + 1) % 24)}:00</strong>`;
-          document.getElementById('detailAllIn').textContent = `${fmtNum(allIn, 2)} c€/kWh`;
-          document.getElementById('detailSpot').textContent = `${fmtNum(selEntry.spotCt, 2)} c€/kWh`;
-          document.getElementById('detailInject').textContent = `${fmtNum(inject, 2)} c€/kWh`;
-
-          const qWrap = document.getElementById('detailQuartersWrap');
-          if (selEntry.quartersCt && selEntry.quartersCt.length === 4) {
-            qWrap.style.display = 'inline';
-            const qLabels = [':00', ':15', ':30', ':45'];
-            document.getElementById('detailQuarters').textContent =
-              selEntry.quartersCt
-                .map((q, idx) => `${qLabels[idx]} ${fmtNum(calcAllInCt(q, settings), 1)}`)
-                .join(' / ') + ' c€';
-          } else {
-            qWrap.style.display = 'none';
-          }
-        }
-
-        const updStr = state.lastUpdated
-          ? `${pad2(getBrusselsParts(state.lastUpdated).hour)}:${pad2(getBrusselsParts(state.lastUpdated).minute)}`
-          : '--:--';
-        document.getElementById('footerStatus').textContent = `Bron: ${state.sourceName} • Bijgewerkt: ${updStr}`;
-      }
-
-      /* ========================================================================
-         8. SCHERM AANHOUDEN (SILK KEEP-ALIVE: STILLE WAV + WAKE LOCK API)
-         ======================================================================== */
-      function createSilentWavDataUri() {
-        const sampleRate = 8000;
-        const numSamples = 8000;
-        const buffer = new ArrayBuffer(44 + numSamples);
-        const view = new DataView(buffer);
-
-        function writeStr(offset, str) {
-          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-        }
-
-        writeStr(0, 'RIFF');
-        view.setUint32(4, 36 + numSamples, true);
-        writeStr(8, 'WAVE');
-        writeStr(12, 'fmt ');
-        view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);
-        view.setUint16(22, 1, true);
-        view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate, true);
-        view.setUint16(32, 1, true);
-        view.setUint16(34, 8, true);
-        writeStr(36, 'data');
-        view.setUint32(40, numSamples, true);
-
-        for (let i = 0; i < numSamples; i++) {
-          view.setUint8(44 + i, 128);
-        }
-
-        let binary = '';
-        const bytes = new Uint8Array(buffer);
-        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-        return 'data:audio/wav;base64,' + btoa(binary);
-      }
-
-      async function toggleSilkKeepAlive() {
-        const btn = document.getElementById('btnSilk');
-        const label = document.getElementById('silkState');
-
-        if (!state.silkKeepAlive) {
-          try {
-            if (!state.silentAudio) {
-              state.silentAudio = new Audio(createSilentWavDataUri());
-              state.silentAudio.loop = true;
-              state.silentAudio.volume = 0.01;
-            }
-            await state.silentAudio.play();
-          } catch (e) {}
-
-          if ('wakeLock' in navigator) {
-            try {
-              state.wakeLock = await navigator.wakeLock.request('screen');
-            } catch (e) {}
-          }
-
-          state.silkKeepAlive = true;
-          btn.classList.add('on');
-          label.textContent = 'AAN';
-        } else {
-          if (state.silentAudio) {
-            state.silentAudio.pause();
-            state.silentAudio.currentTime = 0;
-          }
-          if (state.wakeLock) {
-            try {
-              await state.wakeLock.release();
-            } catch (e) {}
-            state.wakeLock = null;
-          }
-          state.silkKeepAlive = false;
-          btn.classList.remove('on');
-          label.textContent = 'UIT';
-        }
-      }
-
-      document.addEventListener('visibilitychange', async () => {
-        if (state.silkKeepAlive && document.visibilityState === 'visible' && 'wakeLock' in navigator) {
-          try {
-            state.wakeLock = await navigator.wakeLock.request('screen');
-          } catch (e) {}
-        }
-      });
-
-      /* ========================================================================
-         9. INSTELLINGEN MODAL
-         ======================================================================== */
-      function openSettings() {
-        document.getElementById('inpFactor').value = settings.factor;
-        document.getElementById('inpMarge').value = settings.margin_c;
-        document.getElementById('inpBtw').value = settings.btw;
-        document.getElementById('inpToeslagen').value = settings.toeslagen_incl_btw;
-        document.getElementById('inpInjFactor').value = settings.inj_factor;
-        document.getElementById('inpInjDeduction').value = settings.inj_deduction_c;
-        document.getElementById('inpWasherKwh').value = settings.washer_kwh;
-        document.getElementById('inpDishwasherKwh').value = settings.dishwasher_kwh;
-        document.getElementById('settingsModal').classList.add('open');
-      }
-
-      function closeSettings() {
-        document.getElementById('settingsModal').classList.remove('open');
-      }
-
-      function applySettingsFromModal() {
-        const defaults = getDefaultSettings();
-        const parseNum = (id, fallback) => {
-          const v = parseFloat(document.getElementById(id).value);
-          return Number.isNaN(v) ? fallback : v;
-        };
-        settings = {
-          factor: parseNum('inpFactor', defaults.factor),
-          margin_c: parseNum('inpMarge', defaults.margin_c),
-          btw: parseNum('inpBtw', defaults.btw),
-          toeslagen_incl_btw: parseNum('inpToeslagen', defaults.toeslagen_incl_btw),
-          inj_factor: parseNum('inpInjFactor', defaults.inj_factor),
-          inj_deduction_c: parseNum('inpInjDeduction', defaults.inj_deduction_c),
-          washer_hours: defaults.washer_hours,
-          washer_kwh: Math.max(0.1, parseNum('inpWasherKwh', defaults.washer_kwh)),
-          dishwasher_hours: defaults.dishwasher_hours,
-          dishwasher_kwh: Math.max(0.1, parseNum('inpDishwasherKwh', defaults.dishwasher_kwh))
-        };
-        saveSettings(settings);
-        closeSettings();
-        renderAll();
-      }
-
-      function resetDefaultSettings() {
-        settings = getDefaultSettings();
-        saveSettings(settings);
-        openSettings();
-        renderAll();
-      }
-
-      function apply2027Tariff() {
-        settings.toeslagen_incl_btw = 11.35;
-        saveSettings(settings);
-        document.getElementById('inpToeslagen').value = settings.toeslagen_incl_btw;
-        renderAll();
-      }
-
-      /* ========================================================================
-         10. EVENT LISTENERS & TIMERS
-         ======================================================================== */
-      document.getElementById('btnToday').addEventListener('click', () => {
-        state.selectedDay = 'today';
-        state.selectedHour = null;
-        renderAll();
-      });
-
-      document.getElementById('btnTomorrow').addEventListener('click', () => {
-        if (state.tomorrowHours.length >= 20) {
-          state.selectedDay = 'tomorrow';
-          state.selectedHour = null;
-          renderAll();
-        }
-      });
-
-      document.getElementById('btnSilk').addEventListener('click', toggleSilkKeepAlive);
-      document.getElementById('btnReload').addEventListener('click', loadPrices);
-      document.getElementById('btnDemoRetry').addEventListener('click', loadPrices);
-
-      document.getElementById('btnSettings').addEventListener('click', openSettings);
-      document.getElementById('btnCloseSettings').addEventListener('click', closeSettings);
-      document.getElementById('btnCancelSettings').addEventListener('click', closeSettings);
-      document.getElementById('btnSaveSettings').addEventListener('click', applySettingsFromModal);
-      document.getElementById('btnResetDefaults').addEventListener('click', resetDefaultSettings);
-      document.getElementById('btnApply2027').addEventListener('click', apply2027Tariff);
-      document.getElementById('settingsModal').addEventListener('click', (e) => {
-        if (e.target.id === 'settingsModal') closeSettings();
-      });
-
-      loadPrices();
-
-      let lastKnownHour = getBrusselsParts(new Date()).hour;
-      let lastKnownDate = getBrusselsParts(new Date()).dateStr;
-      setInterval(() => {
-        updateClock();
-        const bp = getBrusselsParts(new Date());
-        if (bp.dateStr !== lastKnownDate) {
-          lastKnownDate = bp.dateStr;
-          lastKnownHour = bp.hour;
-          loadPrices();
-        } else if (bp.hour !== lastKnownHour) {
-          lastKnownHour = bp.hour;
-          renderAll();
-        }
-      }, 30000);
-
-      setInterval(loadPrices, 15 * 60 * 1000);
-    })();
-  </script>
-</body>
-</html>
