@@ -28,22 +28,30 @@ jobs:
 
       - name: Download Belgische day-ahead prijzen
         run: |
+          set -euo pipefail
           mkdir -p _site
           cp index.html _site/index.html
           touch _site/.nojekyll
 
           TODAY=$(TZ="Europe/Brussels" date +%Y-%m-%d)
           TOMORROW=$(TZ="Europe/Brussels" date -d "+1 day" +%Y-%m-%d)
+          YEAR=$(TZ="Europe/Brussels" date +%G)
+          WEEK=$(TZ="Europe/Brussels" date +%V)
 
-          echo "Ophalen voor $TODAY t/m $TOMORROW..."
-          if curl -fsS "https://api.energy-charts.info/price?bzn=BE&start=${TODAY}&end=${TOMORROW}" -o _site/prices_tmp.json \
+          echo "Ophalen via API voor $TODAY t/m $TOMORROW..."
+          if curl -fsS --retry 2 --retry-delay 5 "https://api.energy-charts.info/price?bzn=BE&start=${TODAY}&end=${TOMORROW}" -o _site/prices_tmp.json \
              && jq -e '(.unix_seconds | length > 0) and (.price | length > 0)' _site/prices_tmp.json > /dev/null; then
             mv _site/prices_tmp.json _site/prices.json
-          else
-            echo "Morgen nog niet beschikbaar, ophalen voor alleen $TODAY..."
-            curl -fsS "https://api.energy-charts.info/price?bzn=BE&start=${TODAY}&end=${TODAY}" -o _site/prices_tmp.json
-            jq -e '(.unix_seconds | length > 0) and (.price | length > 0)' _site/prices_tmp.json > /dev/null
+            echo "OK: prijzen voor $TODAY t/m $TOMORROW geladen."
+          elif echo "Morgen nog niet beschikbaar of API geeft fout; ophalen voor alleen $TODAY..." \
+               && curl -fsS --retry 2 --retry-delay 5 "https://api.energy-charts.info/price?bzn=BE&start=${TODAY}&end=${TODAY}" -o _site/prices_tmp.json \
+               && jq -e '(.unix_seconds | length > 0) and (.price | length > 0)' _site/prices_tmp.json > /dev/null; then
             mv _site/prices_tmp.json _site/prices.json
+            echo "OK: prijzen voor $TODAY geladen."
+          else
+            echo "API niet beschikbaar (bijv. 503); fallback naar weekbestand week_${YEAR}_${WEEK}.json..."
+            curl -fsS --retry 2 --retry-delay 5 "https://energy-charts.info/charts/price_spot_market/data/be/week_${YEAR}_${WEEK}.json" -o _site/week_prices.json
+            echo "OK: weekbestand opgeslagen als _site/week_prices.json."
           fi
 
       - name: Setup Pages
