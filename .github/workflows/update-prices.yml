@@ -26,7 +26,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Download Belgische day-ahead prijzen
+        env:
+          ENTSOE_API_TOKEN: ${{ secrets.ENTSOE_API_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p _site
@@ -38,18 +45,15 @@ jobs:
           YEAR=$(TZ="Europe/Brussels" date +%G)
           WEEK=$(TZ="Europe/Brussels" date +%V)
 
-          echo "Ophalen via API voor $TODAY t/m $TOMORROW..."
+          echo "Ophalen via Energy-Charts API voor $TODAY t/m $TOMORROW..."
           if curl -fsS --retry 2 --retry-delay 5 "https://api.energy-charts.info/price?bzn=BE&start=${TODAY}&end=${TOMORROW}" -o _site/prices_tmp.json \
              && jq -e '(.unix_seconds | length > 0) and (.price | length > 0)' _site/prices_tmp.json > /dev/null; then
             mv _site/prices_tmp.json _site/prices.json
-            echo "OK: prijzen voor $TODAY t/m $TOMORROW geladen."
-          elif echo "Morgen nog niet beschikbaar of API geeft fout; ophalen voor alleen $TODAY..." \
-               && curl -fsS --retry 2 --retry-delay 5 "https://api.energy-charts.info/price?bzn=BE&start=${TODAY}&end=${TODAY}" -o _site/prices_tmp.json \
-               && jq -e '(.unix_seconds | length > 0) and (.price | length > 0)' _site/prices_tmp.json > /dev/null; then
-            mv _site/prices_tmp.json _site/prices.json
-            echo "OK: prijzen voor $TODAY geladen."
+            echo "OK: prijzen via Energy-Charts geladen."
+          elif [ -n "${ENTSOE_API_TOKEN:-}" ] && python3 scripts/fetch_entsoe_prices.py; then
+            echo "OK: prijzen via ENTSO-E fallback geladen."
           else
-            echo "API niet beschikbaar (bijv. 503); fallback naar weekbestand week_${YEAR}_${WEEK}.json..."
+            echo "API en ENTSO-E niet beschikbaar; fallback naar weekbestand week_${YEAR}_${WEEK}.json..."
             curl -fsS --retry 2 --retry-delay 5 "https://energy-charts.info/charts/price_spot_market/data/be/week_${YEAR}_${WEEK}.json" -o _site/week_prices.json
             echo "OK: weekbestand opgeslagen als _site/week_prices.json."
           fi
